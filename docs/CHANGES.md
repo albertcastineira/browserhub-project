@@ -28,3 +28,9 @@
 - Increased the minimum bookmark card width by 10 px while retaining the responsive grid.
 - Hid the header search hint while typing, made cards clickable outside their action area, added link copying, and refined Settings and form controls.
 - Gave the dark-mode switch a light thumb with a neutral border in both states.
+- Added drag and keyboard reordering from the bookmark card menu, saved per profile.
+- Added an automatic or custom icon choice with a preview when adding or editing bookmarks.
+- Added aligned icons to dialog titles and simplified the reset control to a red warning button.
+- Added a live local clock with the full date to the search header.
+- Added per-profile time and date formats in Settings.
+- Expanded the bookmark icon picker with 20 additional symbols.

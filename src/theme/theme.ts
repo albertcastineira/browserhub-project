@@ -73,8 +73,6 @@ export function buildAppTheme(mode: PaletteMode, primaryColor: string) {
             "--aurora-opacity": dark ? 0.79 : 0.51,
             "--accent-on": contrastText,
             "--focus": accent,
-            "--danger": error,
-            "--danger-surface": `color-mix(in srgb, ${error} 8%, ${paper})`,
             "--dialog-gutter": "clamp(12px, 4vw, 32px)",
             "--dialog-padding": "clamp(16px, 4vw, 24px)",
           },

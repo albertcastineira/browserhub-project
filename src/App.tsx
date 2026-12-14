@@ -15,7 +15,7 @@ const ProfileDialog = lazy(() => import("./components/ProfileDialog"));
 export default function App() {
   const { active, profiles, invalidData, createProfile, selectProfile, renameProfile, deleteProfile, updatePreferences, saveLibrary } = useProfiles();
   const [profilesOpen, setProfilesOpen] = useState(false);
-  const { language, mode, primaryColor } = active.preferences;
+  const { language, mode, primaryColor, clock } = active.preferences;
   const theme = useMemo(() => buildAppTheme(mode, primaryColor), [mode, primaryColor]);
 
   return (
@@ -24,8 +24,9 @@ export default function App() {
       <LanguageProvider language={language} setLanguage={(next) => updatePreferences({ language: next })}>
         <GlobalContextProvider key={active.id} data={active.library} saveData={saveLibrary}
           initialInvalidData={invalidData && active.id === "0"}>
-          <Layout profileName={active.name} onOpenProfiles={() => setProfilesOpen(true)} />
-          <SettingsDialog mode={mode} primaryColor={primaryColor}
+          <Layout profileName={active.name} clock={clock} onOpenProfiles={() => setProfilesOpen(true)} />
+          <SettingsDialog mode={mode} primaryColor={primaryColor} clock={clock}
+            onChangeClock={(nextClock) => updatePreferences({ clock: nextClock })}
             onChangePrimaryColor={(color) => updatePreferences({ primaryColor: color })}
             onChangeThemeMode={(nextMode) => updatePreferences({ mode: nextMode })} />
           <WebsiteForm />

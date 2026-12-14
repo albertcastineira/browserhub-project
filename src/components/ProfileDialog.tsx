@@ -1,12 +1,13 @@
 import { useRef, useState, type FormEvent } from "react";
 import {
-  Alert, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Divider,
+  Alert, Button, Dialog, DialogActions, DialogContent, DialogContentText, Divider,
   IconButton, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Stack, TextField,
 } from "@mui/material";
 import CheckRounded from "@mui/icons-material/CheckRounded";
 import DeleteOutline from "@mui/icons-material/DeleteOutline";
 import EditOutlined from "@mui/icons-material/EditOutlined";
 import PersonOutline from "@mui/icons-material/PersonOutline";
+import DialogHeading from "./DialogHeading";
 import { isProfileNameTaken, PROFILE_NAME_MAX_LENGTH, type Profile } from "../context/profileState";
 import { useLanguage } from "../i18n/language";
 
@@ -75,7 +76,7 @@ export default function ProfileDialog({ activeId, profiles, onClose, onCreate, o
   return (
     <>
       <Dialog open onClose={onClose} maxWidth="xs" fullWidth>
-        <DialogTitle>{labels.title}</DialogTitle>
+        <DialogHeading icon={PersonOutline}>{labels.title}</DialogHeading>
         <DialogContent>
           <List disablePadding>
             {profiles.map((profile) => (
@@ -128,7 +129,7 @@ export default function ProfileDialog({ activeId, profiles, onClose, onCreate, o
         <DialogActions><Button onClick={onClose}>{strings.common.close}</Button></DialogActions>
       </Dialog>
       <Dialog open={Boolean(deleteTarget)} onClose={() => setDeleteTarget(null)} maxWidth="xs" fullWidth>
-        <DialogTitle>{deleteTarget && labels.deleteTitle(deleteTarget.name)}</DialogTitle>
+        <DialogHeading icon={DeleteOutline} danger>{deleteTarget && labels.deleteTitle(deleteTarget.name)}</DialogHeading>
         <DialogContent>
           <DialogContentText>{labels.deleteMessage}</DialogContentText>
           {deleteError && <Alert severity="error" sx={{ mt: 2 }}>{strings.common.storageError}</Alert>}

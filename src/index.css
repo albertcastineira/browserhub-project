@@ -178,6 +178,7 @@ body { min-width: 280px; }
   border: 1px solid color-mix(in srgb, var(--line) 75%, var(--accent));
   border-radius: 6px;
   padding: clamp(18px, 2.1vw, 30px);
+  padding-inline: clamp(18px, 2.4vw, 36px);
   color: var(--ink);
   background: var(--panel-surface);
 }
@@ -201,8 +202,31 @@ body { min-width: 280px; }
   .search-panel::before { --aurora-shift: oklch(from var(--accent) l c calc(h + 42)); }
 }
 .search-content { max-width: 640px; position: relative; }
+.search-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-bottom: 16px;
+}
+.search-clock {
+  display: grid;
+  gap: 4px;
+  margin-inline-start: auto;
+  text-align: end;
+}
+.search-clock-time {
+  font-family: "Manrope Variable", "Segoe UI", sans-serif;
+  font-size: clamp(24px, 2.4vw, 36px);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.search-clock-date { color: var(--ink); font-size: 13px; line-height: 1.35; }
 .search-panel h1 {
-  margin: 0 0 16px;
+  margin: 0;
   font-family: "Manrope Variable", "Segoe UI", sans-serif;
   font-size: clamp(30px, 3.55vw, 50px);
   line-height: 1.1;
@@ -312,7 +336,54 @@ body { min-width: 280px; }
   border-radius: 5px;
 }
 .website-card { display: flex; min-width: 0; }
-.website-card:hover, .website-card:focus-within {
+.website-move-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+  color: var(--muted);
+}
+.website-move-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.website-card[data-moving="true"] {
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  border-color: var(--accent);
+  background: var(--accent-surface);
+}
+.website-card[data-dragging="true"] {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+  box-shadow: 0 6px 20px #0005;
+}
+.website-card[data-drop-side] {
+  position: relative;
+  border-color: var(--line);
+  background: var(--accent-wash);
+}
+.website-card[data-drop-side]::after {
+  position: absolute;
+  inset-block-start: 50%;
+  width: 3px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--accent);
+  transform: translateY(-50%);
+  pointer-events: none;
+  content: "";
+}
+.website-card[data-drop-side="before"]::after { inset-inline-start: 4px; }
+.website-card[data-drop-side="after"]::after { inset-inline-end: 4px; }
+.website-card:not([data-drop-side]):is(:hover, :focus-within) {
   border-color: var(--accent);
   background: var(--accent-surface);
 }
@@ -340,6 +411,9 @@ a.site-link:hover strong { text-decoration: underline; }
   color: var(--accent);
 }
 .site-tile svg { width: 21px; height: 21px; }
+.website-icon-option { display: flex; align-items: center; gap: 10px; }
+.website-icon-option .site-tile { width: 28px; height: 28px; }
+.website-icon-option .site-tile svg, .website-icon-option .site-brand-icon { width: 16px; height: 16px; }
 .site-tile > span:empty:not(.site-brand-icon), .site-brand-icon + .site-icon-fallback { display: none; }
 .site-details {
   display: grid;
@@ -354,12 +428,16 @@ a.site-link:hover strong { text-decoration: underline; }
 .item-actions.MuiIconButton-root { min-width: 32px; min-height: 32px; color: var(--muted); }
 .site-card-top > .item-actions.MuiIconButton-root { flex: none; width: 44px; border-radius: 0 4px 4px 0; }
 .item-actions.MuiIconButton-root > svg { color: currentColor; }
-.settings-danger {
-  padding: 12px;
-  border: 1px solid color-mix(in srgb, var(--danger) 55%, var(--surface));
-  border-radius: 6px;
-  background: var(--danger-surface);
-  color: var(--danger);
+.dialog-heading.MuiDialogTitle-root {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  line-height: 1.4;
+}
+.dialog-heading > .MuiSvgIcon-root {
+  font-size: inherit;
+  margin-block-start: 0.2em;
 }
 @media (hover: hover) {
   .item-actions.MuiIconButton-root:not(:hover):not(:focus-visible):not(.Mui-focusVisible) { opacity: 0; }

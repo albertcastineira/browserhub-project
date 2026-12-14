@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Category } from "../domain/interfaces/Category.interface";
 import { Website } from "../domain/interfaces/Website.interface";
 import { ALL_CATEGORY_ID } from "../utils/constants";
-import { filterWebsitesByCategory, filterWebsitesByText, sanitizeWebsites } from "./websiteState";
+import { filterWebsitesByCategory, filterWebsitesByText, reorderWebsites, sanitizeWebsites } from "./websiteState";
 
 const categories: Category[] = [
   { id: ALL_CATEGORY_ID, name: "All websites" },
@@ -11,6 +11,27 @@ const categories: Category[] = [
 ];
 
 describe("websiteState", () => {
+  const orderedWebsites: Website[] = [
+    { id: "1", name: "News A", url: "https://a.com", categoryId: "1" },
+    { id: "2", name: "News B", url: "https://b.com", categoryId: "2" },
+    { id: "3", name: "Weather", url: "https://c.com", categoryId: "1" },
+    { id: "4", name: "News D", url: "https://d.com", categoryId: "1" },
+    { id: "5", name: "News E", url: "https://e.com", categoryId: "1" },
+  ];
+
+  it("moves a website to the final position and can move it back to the start", () => {
+    const reordered = reorderWebsites(orderedWebsites, "1", "5", ALL_CATEGORY_ID, "");
+    expect(reordered.map(({ id }) => id)).toEqual(["2", "3", "4", "5", "1"]);
+    expect(reorderWebsites(reordered, "1", "2", ALL_CATEGORY_ID, "")).toEqual(orderedWebsites);
+  });
+
+  it("preserves the positions of websites outside the selected category or search results", () => {
+    const reordered = reorderWebsites(orderedWebsites, "5", "1", "1", "news");
+    expect(reordered.map(({ id }) => id)).toEqual(["5", "2", "3", "1", "4"]);
+    expect(reorderWebsites(orderedWebsites, "1", "2", "1", "news")).toBe(orderedWebsites);
+    expect(reorderWebsites(orderedWebsites, "1", "1", "1", "news")).toBe(orderedWebsites);
+  });
+
   it("encuentra coincidencias por nombre y dirección, con o sin tildes", () => {
     const websites: Website[] = [
       { id: "1", name: "Guía visual", url: "https://example.com/introducci%C3%B3n", categoryId: "1" },

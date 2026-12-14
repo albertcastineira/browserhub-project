@@ -3,11 +3,13 @@ import type { Language } from "../i18n/language";
 import { DEFAULT_THEME_COLOR } from "../theme/theme";
 import { LOCAL_STORAGE_KEYS } from "../utils/constants";
 import { defaultBrowserData, parseBrowserData, type BrowserData } from "./browserData";
+import { dateFormats, timeFormats, type ClockPreferences } from "../domain/clockPreferences";
 
 export interface ProfilePreferences {
   primaryColor: string;
   mode: PaletteMode;
   language: Language;
+  clock: ClockPreferences;
 }
 
 export interface Profile {
@@ -48,11 +50,16 @@ export function removeProfile(state: ProfileState, id: string): ProfileState | n
   return { ...state, profiles, activeId: state.activeId === id ? profiles[0].id : state.activeId };
 }
 
-function readPreferences(color: unknown, mode: unknown, language: unknown): ProfilePreferences {
+function readPreferences(color: unknown, mode: unknown, language: unknown, clock?: unknown): ProfilePreferences {
+  const savedClock = isRecord(clock) ? clock : {};
   return {
     primaryColor: typeof color === "string" && /^#[\da-f]{6}$/i.test(color) ? color : DEFAULT_THEME_COLOR,
     mode: mode === "dark" ? "dark" : "light",
     language: language === "es" ? "es" : "en",
+    clock: {
+      timeFormat: timeFormats.find((format) => format === savedClock.timeFormat) ?? "12h",
+      dateFormat: dateFormats.find((format) => format === savedClock.dateFormat) ?? "long",
+    },
   };
 }
 
@@ -77,7 +84,9 @@ export function parseProfileState(value: unknown): ProfileState {
     return {
       id: profile.id,
       name: profile.name,
-      preferences: readPreferences(profile.preferences.primaryColor, profile.preferences.mode, profile.preferences.language),
+      preferences: readPreferences(
+        profile.preferences.primaryColor, profile.preferences.mode, profile.preferences.language, profile.preferences.clock,
+      ),
       library: parseBrowserData(profile.library),
     };
   });

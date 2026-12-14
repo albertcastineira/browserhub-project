@@ -3,6 +3,20 @@ import { parseBrowserData } from "./browserData";
 import { normalizeExternalUrl } from "../utils/helpers";
 
 describe("BrowserHub backups", () => {
+  it("preserves supported custom icons and falls back to automatic for unknown or missing choices", () => {
+    const data = parseBrowserData({
+      categories: [],
+      websites: [
+        { id: "1", categoryId: "0", name: "Custom", url: "https://example.com", icon: "star" },
+        { id: "2", categoryId: "0", name: "Unknown", url: "https://example.org", icon: "unknown" },
+        { id: "3", categoryId: "0", name: "Legacy", url: "https://example.net" },
+      ],
+    });
+
+    expect(data.websites.map(({ icon }) => icon)).toEqual(["star", undefined, undefined]);
+    expect(parseBrowserData(JSON.parse(JSON.stringify(data)))).toEqual(data);
+  });
+
   it("rejects malformed entries before a library can be replaced", () => {
     expect(() => parseBrowserData({ categories: [], websites: [null] })).toThrow();
     expect(() => parseBrowserData({

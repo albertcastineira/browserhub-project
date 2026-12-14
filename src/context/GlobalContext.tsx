@@ -33,6 +33,7 @@ export interface GlobalContextValue extends BrowserData {
   createWebsite: (website: Website) => boolean;
   updateWebsite: (id: string, updatedWebsite: Partial<Website>) => boolean;
   deleteWebsite: (id: string) => boolean;
+  moveWebsite: (fromId: string, toId: string, query: string) => boolean;
   findCategory: (id: string) => Category | undefined;
   createCategory: (category: Category) => boolean;
   updateCategory: (id: string, updatedCategory: Partial<Category>) => boolean;
@@ -66,6 +67,7 @@ export const GlobalContext = createContext<GlobalContextValue>({
   createWebsite: () => false,
   updateWebsite: () => false,
   deleteWebsite: () => false,
+  moveWebsite: () => false,
   findCategory: () => undefined,
   createCategory: () => false,
   updateCategory: () => false,

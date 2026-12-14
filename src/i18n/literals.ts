@@ -42,6 +42,17 @@ export const english = {
     deleteMessage: "The websites in this category will stay in your library. They will move to the first remaining category, if there is one.",
   },
   website: {
+    icon: "Icon",
+    automaticIcon: "Automatic (website icon)",
+    icons: {
+      globe: "Globe", star: "Star", book: "Book", code: "Code", music: "Music", video: "Video", shopping: "Shopping", games: "Games",
+      news: "News", education: "Education", mail: "Email", chat: "Chat", social: "Social", calendar: "Calendar",
+      work: "Work", documents: "Documents", cloud: "Cloud", tools: "Tools", design: "Design", photos: "Photography",
+      travel: "Travel", maps: "Maps", food: "Food", sports: "Sports", health: "Health", finance: "Finance", science: "Science", home: "Home",
+    },
+    move: "Move",
+    moveHint: "Drag the card to its new position, or use the arrow keys and press Enter.",
+    movePosition: (position: number, total: number) => `Position ${position} of ${total}`,
     copyLink: "Copy link",
     copied: "Link copied",
     copyError: "Could not copy the link.",
@@ -84,7 +95,13 @@ export const english = {
     dismissPatch: "Hide until next update",
   },
   settings: {
-    dangerZone: "Danger zone",
+    clock: {
+      title: "Clock",
+      timeFormat: "Time format",
+      dateFormat: "Date format",
+      times: { "12h": "12 hours (AM/PM)", "24h": "24 hours" },
+      dates: { long: "Long date", dmy: "DD/MM/YYYY", mdy: "MM/DD/YYYY", ymd: "YYYY-MM-DD" },
+    },
     language: "Language",
     colors: { Jade: "Jade", Violet: "Violet", Ocean: "Ocean", Sky: "Sky", Forest: "Forest", Nature: "Nature", Pumpkin: "Pumpkin", Cherry: "Cherry" },
     title: "Settings",

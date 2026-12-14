@@ -1,6 +1,6 @@
 import { useContext } from "react";
 import {
-  Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Divider, Link, Stack, Typography,
+  Button, Dialog, DialogActions, DialogContent, DialogContentText, Divider, Link, Stack, Typography,
 } from "@mui/material";
 import FolderOutlined from "@mui/icons-material/FolderOutlined";
 import HelpOutline from "@mui/icons-material/HelpOutline";
@@ -9,6 +9,7 @@ import PaletteOutlined from "@mui/icons-material/PaletteOutlined";
 import PersonOutline from "@mui/icons-material/PersonOutline";
 import SearchOutlined from "@mui/icons-material/SearchOutlined";
 import StorageOutlined from "@mui/icons-material/StorageOutlined";
+import DialogHeading from "./DialogHeading";
 import { GlobalContext } from "../context/GlobalContext";
 import { useLanguage } from "../i18n/language";
 
@@ -28,12 +29,7 @@ export default function HelpDialog() {
 
   return (
     <Dialog open={helpDialogOpen} onClose={close} maxWidth="sm" fullWidth scroll="paper">
-      <DialogTitle>
-        <Stack direction="row" spacing={1} alignItems="center">
-          <HelpOutline fontSize="small" />
-          <span>{strings.help.title}</span>
-        </Stack>
-      </DialogTitle>
+      <DialogHeading icon={HelpOutline}>{strings.help.title}</DialogHeading>
       <DialogContent>
         <Stack spacing={2}>
           <DialogContentText>{strings.help.intro}</DialogContentText>

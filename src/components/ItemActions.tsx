@@ -1,12 +1,14 @@
 import { forwardRef, useId, useImperativeHandle, useRef, useState } from "react";
 import {
   Button, Dialog, DialogActions, DialogContent, DialogContentText,
-  DialogTitle, IconButton, Menu, MenuItem,
+  IconButton, Menu, MenuItem,
 } from "@mui/material";
 import MoreHoriz from "@mui/icons-material/MoreHoriz";
 import EditOutlined from "@mui/icons-material/EditOutlined";
 import DeleteOutline from "@mui/icons-material/DeleteOutline";
 import ContentCopyOutlined from "@mui/icons-material/ContentCopyOutlined";
+import OpenWithOutlined from "@mui/icons-material/OpenWithOutlined";
+import DialogHeading from "./DialogHeading";
 import { useLanguage } from "../i18n/language";
 
 export interface ItemActionsHandle {
@@ -18,11 +20,12 @@ interface ItemActionsProps {
   onEdit: () => void;
   onDelete: () => void;
   onCopy?: () => void;
+  onMove?: () => void;
   deleteMessage: string;
 }
 
 export default forwardRef<ItemActionsHandle, ItemActionsProps>(function ItemActions(
-  { name, onEdit, onDelete, onCopy, deleteMessage }, ref,
+  { name, onEdit, onDelete, onCopy, onMove, deleteMessage }, ref,
 ) {
   const { strings } = useLanguage();
   const button = useRef<HTMLButtonElement>(null);
@@ -49,6 +52,11 @@ export default forwardRef<ItemActionsHandle, ItemActionsProps>(function ItemActi
             <ContentCopyOutlined fontSize="small" />{strings.website.copyLink}
           </MenuItem>
         )}
+        {onMove && (
+          <MenuItem onClick={() => { setMenuOpen(false); onMove(); }}>
+            <OpenWithOutlined fontSize="small" />{strings.website.move}
+          </MenuItem>
+        )}
         <MenuItem onClick={() => { setMenuOpen(false); onEdit(); }}>
           <EditOutlined fontSize="small" />{strings.common.edit}
         </MenuItem>
@@ -60,7 +68,7 @@ export default forwardRef<ItemActionsHandle, ItemActionsProps>(function ItemActi
         </MenuItem>
       </Menu>
       <Dialog open={confirming} onClose={() => setConfirming(false)} fullWidth maxWidth="xs">
-        <DialogTitle>{strings.common.deleteTitle(name)}</DialogTitle>
+        <DialogHeading icon={DeleteOutline} danger>{strings.common.deleteTitle(name)}</DialogHeading>
         <DialogContent><DialogContentText>{deleteMessage}</DialogContentText></DialogContent>
         <DialogActions>
           <Button autoFocus onClick={() => setConfirming(false)}>{strings.common.cancel}</Button>

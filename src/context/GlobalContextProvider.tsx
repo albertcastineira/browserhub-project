@@ -6,7 +6,7 @@ import { DEFAULT_CATEGORY_FORM_MODE, DEFAULT_WEBSITE_FORM_MODE } from "./default
 import { ALL_CATEGORY_ID, NEW_WEBSITE_ID } from "../utils/constants";
 import { GlobalContext, type GlobalContextValue } from "./GlobalContext";
 import { getNextSequentialId } from "../utils/helpers";
-import { filterWebsitesByCategory, getFallbackCategoryId } from "./websiteState";
+import { filterWebsitesByCategory, getFallbackCategoryId, reorderWebsites } from "./websiteState";
 import type { BrowserData } from "./browserData";
 import { useLanguage } from "../i18n/language";
 
@@ -71,6 +71,13 @@ export function GlobalContextProvider({ children, data, saveData, initialInvalid
     return save((current) => ({ ...current, websites: current.websites.filter((website) => website.id !== id) }));
   }
 
+  function moveWebsite(fromId: string, toId: string, query: string) {
+    return save((current) => ({
+      ...current,
+      websites: reorderWebsites(current.websites, fromId, toId, selectedCategory, query),
+    }));
+  }
+
   function createCategory(category: Category) {
     return save((current) => ({
       ...current,
@@ -111,7 +118,7 @@ export function GlobalContextProvider({ children, data, saveData, initialInvalid
     helpDialogOpen, setHelpDialogOpen,
     websiteFormOpen, setWebsiteFormOpen, websiteFormMode, setWebsiteFormMode,
     categoryFormOpen, setCategoryFormOpen, categoryFormMode, setCategoryFormMode,
-    createWebsite, updateWebsite, deleteWebsite,
+    createWebsite, updateWebsite, deleteWebsite, moveWebsite,
     findWebsite: (id) => websites.find((website) => website.id === id),
     createCategory, updateCategory, deleteCategory,
     findCategory: (id) => categories.find((category) => category.id === id),

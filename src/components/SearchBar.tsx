@@ -9,6 +9,8 @@ import NewspaperOutlined from "@mui/icons-material/NewspaperOutlined";
 import { openExternalUrlInNewTab } from "../utils/helpers";
 import { SEARCH_TYPES, type SearchType } from "../utils/constants";
 import { useLanguage } from "../i18n/language";
+import SearchClock from "./SearchClock";
+import type { ClockPreferences } from "../domain/clockPreferences";
 
 const modes = [
   { type: SEARCH_TYPES.DEFAULT, key: "web", Icon: SearchOutlined, params: {} },
@@ -18,7 +20,7 @@ const modes = [
   { type: SEARCH_TYPES.NEWS, key: "news", Icon: NewspaperOutlined, params: { tbm: "nws" } },
 ] as const;
 
-export default function SearchBar() {
+export default function SearchBar({ clock }: { clock: ClockPreferences }) {
   const { strings } = useLanguage();
   const [searchType, setSearchType] = useState<SearchType>(SEARCH_TYPES.DEFAULT);
   const [query, setQuery] = useState("");
@@ -37,8 +39,11 @@ export default function SearchBar() {
 
   return (
     <section className="search-panel" aria-labelledby="search-title">
-      <div className="search-content">
+      <div className="search-header">
         <h1 id="search-title">{strings.search.title}</h1>
+        <SearchClock {...clock} />
+      </div>
+      <div className="search-content">
         <form className="search-form" role="search" onSubmit={search}>
           <InputBase type="search" placeholder={strings.search.placeholders[mode.key]}
             inputProps={{ "aria-label": strings.search.placeholders[mode.key] }}

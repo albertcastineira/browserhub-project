@@ -42,6 +42,17 @@ export const spanish: typeof english = {
     deleteMessage: "Los sitios de esta categoría se conservarán en tu biblioteca. Pasarán a la primera categoría que quede, si hay alguna.",
   },
   website: {
+    icon: "Icono",
+    automaticIcon: "Automático (icono del sitio)",
+    icons: {
+      globe: "Globo", star: "Estrella", book: "Libro", code: "Código", music: "Música", video: "Vídeo", shopping: "Compras", games: "Juegos",
+      news: "Noticias", education: "Educación", mail: "Correo", chat: "Chat", social: "Redes sociales", calendar: "Calendario",
+      work: "Trabajo", documents: "Documentos", cloud: "Nube", tools: "Herramientas", design: "Diseño", photos: "Fotografía",
+      travel: "Viajes", maps: "Mapas", food: "Comida", sports: "Deportes", health: "Salud", finance: "Finanzas", science: "Ciencia", home: "Casa",
+    },
+    move: "Mover",
+    moveHint: "Arrastra la tarjeta a su nueva posición o usa las flechas y pulsa Intro.",
+    movePosition: (position, total) => `Posición ${position} de ${total}`,
     copyLink: "Copiar enlace",
     copied: "Enlace copiado",
     copyError: "No se pudo copiar el enlace.",
@@ -84,7 +95,13 @@ export const spanish: typeof english = {
     dismissPatch: "No volver a mostrar",
   },
   settings: {
-    dangerZone: "Zona de peligro",
+    clock: {
+      title: "Reloj",
+      timeFormat: "Formato de hora",
+      dateFormat: "Formato de fecha",
+      times: { "12h": "12 horas (AM/PM)", "24h": "24 horas" },
+      dates: { long: "Fecha larga", dmy: "DD/MM/AAAA", mdy: "MM/DD/AAAA", ymd: "AAAA-MM-DD" },
+    },
     language: "Idioma",
     colors: { Jade: "Jade", Violet: "Violeta", Ocean: "Océano", Sky: "Cielo", Forest: "Bosque", Nature: "Naturaleza", Pumpkin: "Calabaza", Cherry: "Cereza" },
     title: "Ajustes",

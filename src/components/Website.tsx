@@ -4,15 +4,22 @@ import ItemActions, { type ItemActionsHandle } from "./ItemActions";
 import WebsiteIcon from "./WebsiteIcon";
 import { normalizeExternalUrl } from "../utils/helpers";
 import { useLanguage } from "../i18n/language";
+import type { WebsiteIconChoice } from "../domain/websiteIcons";
 
 interface WebsiteProps {
+  id: string;
   name: string;
   url: string;
+  icon?: WebsiteIconChoice;
   onDelete: () => void;
   onEdit: () => void;
+  onMove?: () => void;
+  moving: boolean;
+  dragOffset: { x: number; y: number } | null;
+  dropSide?: "before" | "after";
 }
 
-export default function Website({ name, url, onDelete, onEdit }: WebsiteProps) {
+export default function Website({ id, name, url, icon, onDelete, onEdit, onMove, moving, dragOffset, dropSide }: WebsiteProps) {
   const { strings } = useLanguage();
   const actions = useRef<ItemActionsHandle>(null);
   const href = normalizeExternalUrl(url);
@@ -21,7 +28,7 @@ export default function Website({ name, url, onDelete, onEdit }: WebsiteProps) {
   const displayAddress = host || url;
   const details = (
     <>
-      <WebsiteIcon host={host} />
+      <WebsiteIcon host={host} choice={icon} />
       <span className="site-details">
         <strong title={name}>{name}</strong>
         <span title={href ?? url}>{displayAddress}</span>
@@ -39,18 +46,26 @@ export default function Website({ name, url, onDelete, onEdit }: WebsiteProps) {
   }
 
   return (
-    <li className="website-card" onContextMenu={(event) => {
+    <li className="website-card" data-website-id={id} data-moving={moving || undefined}
+      data-drop-side={dropSide} data-dragging={Boolean(dragOffset) || undefined}
+      style={dragOffset ? { transform: `translate(${dragOffset.x}px, ${dragOffset.y}px)` } : undefined}
+      tabIndex={moving ? -1 : undefined} onContextMenu={(event) => {
+      if (moving) {
+        event.preventDefault();
+        return;
+      }
       event.preventDefault();
       actions.current?.open();
     }}>
       <div className="site-card-top">
         {href ? (
-          <a className="site-link" href={href} target="_blank" rel="noopener noreferrer"
+          <a className="site-link" href={moving ? undefined : href} target="_blank" rel="noopener noreferrer"
+            draggable={false}
             aria-label={strings.website.open(name)}>
             {details}
           </a>
         ) : <div className="site-link">{details}</div>}
-        <ItemActions ref={actions} name={name} onEdit={onEdit} onDelete={onDelete}
+        <ItemActions ref={actions} name={name} onEdit={onEdit} onDelete={onDelete} onMove={onMove}
           onCopy={href ? () => void copyLink(href) : undefined}
           deleteMessage={strings.website.deleteMessage} />
       </div>

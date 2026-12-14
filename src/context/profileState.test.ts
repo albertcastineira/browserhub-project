@@ -31,7 +31,7 @@ describe("profile storage", () => {
     expect(state.profiles).toEqual([{
       id: state.activeId,
       name: "User",
-      preferences: { primaryColor: "#8052e8", mode: "dark", language: "es" },
+      preferences: { primaryColor: "#8052e8", mode: "dark", language: "es", clock: { timeFormat: "12h", dateFormat: "long" } },
       library: legacyLibrary,
     }]);
   });
@@ -43,7 +43,7 @@ describe("profile storage", () => {
       ...personal,
       id: "1",
       name: "Work",
-      preferences: { ...personal.preferences, language: "es" },
+      preferences: { ...personal.preferences, language: "es", clock: { timeFormat: "24h", dateFormat: "ymd" } },
       library: legacyLibrary,
     };
     const saved = { ...state, profiles: [personal, work], activeId: work.id };
@@ -52,6 +52,14 @@ describe("profile storage", () => {
     expect(loaded.shouldMigrate).toBe(false);
     expect(loaded.state).toEqual(saved);
     expect(parseProfileState({ ...saved, activeId: "missing" }).activeId).toBe(personal.id);
+  });
+
+  it("uses the original clock formats for profiles saved before clock preferences were added", () => {
+    const { state } = loadProfileState(() => null);
+    const user = state.profiles[0];
+    const olderProfile = { ...user, preferences: { primaryColor: "#8052e8", mode: "dark", language: "es" } };
+    const loaded = parseProfileState({ ...state, profiles: [olderProfile] });
+    expect(loaded.profiles[0].preferences.clock).toEqual({ timeFormat: "12h", dateFormat: "long" });
   });
 
   it("flags unreadable legacy data without automatically replacing it", () => {

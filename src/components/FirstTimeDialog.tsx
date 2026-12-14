@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from "@mui/material";
+import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogContentText } from "@mui/material";
+import NewReleasesOutlined from "@mui/icons-material/NewReleasesOutlined";
+import DialogHeading from "./DialogHeading";
 import { CURRENT_VERSION_APP, CURRENT_VERSION_DATE_RELEASE, LOCAL_STORAGE_KEYS } from "../utils/constants";
 import { readStorage, writeStorage } from "../utils/storage";
 import { useLanguage } from "../i18n/language";
@@ -17,7 +19,7 @@ export default function FirstTimeDialog() {
 
   return (
     <Dialog open={open} onClose={() => setOpen(false)} maxWidth="xs" fullWidth>
-      <DialogTitle>{strings.firstTime.title(CURRENT_VERSION_APP)}</DialogTitle>
+      <DialogHeading icon={NewReleasesOutlined}>{strings.firstTime.title(CURRENT_VERSION_APP)}</DialogHeading>
       <DialogContent>
         <DialogContentText>{strings.firstTime.description}</DialogContentText>
         <Box component="ul" sx={{ mb: 0, pl: 2.5, color: "text.secondary", "& li + li": { mt: 1 } }}>

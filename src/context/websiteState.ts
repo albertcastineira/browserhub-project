@@ -1,5 +1,6 @@
 import { Category } from "../domain/interfaces/Category.interface";
 import { Website } from "../domain/interfaces/Website.interface";
+import { isWebsiteIconChoice } from "../domain/websiteIcons";
 import { ALL_CATEGORY_ID, NEW_WEBSITE_ID } from "../utils/constants";
 import { getNextSequentialId } from "../utils/helpers";
 
@@ -41,6 +42,19 @@ export function filterWebsitesByText(websites: Website[], query: string): Websit
   });
 }
 
+export function reorderWebsites(websites: Website[], fromId: string, toId: string, categoryId: string, query: string) {
+  const visible = filterWebsitesByText(filterWebsitesByCategory(websites, categoryId), query).slice();
+  const from = visible.findIndex(({ id }) => id === fromId);
+  const to = visible.findIndex(({ id }) => id === toId);
+  if (from < 0 || to < 0 || from === to) return websites;
+
+  const visibleIds = new Set(visible.map(({ id }) => id));
+  const [moved] = visible.splice(from, 1);
+  visible.splice(to, 0, moved);
+  let next = 0;
+  return websites.map((website) => visibleIds.has(website.id) ? visible[next++] : website);
+}
+
 export const sanitizeWebsites = (
   websites: Website[],
   categories: Category[],
@@ -57,7 +71,7 @@ export const sanitizeWebsites = (
   let nextId = Number(getNextSequentialId(reserved));
   const reservedIds = new Set(reserved.map(({ id }) => id));
 
-  return websites.map((website) => {
+  return websites.map(({ icon, ...website }) => {
     let id = website.id.trim();
     if (!id || used.has(id)) {
       while (reservedIds.has(String(nextId)) || used.has(String(nextId))) {
@@ -73,6 +87,7 @@ export const sanitizeWebsites = (
       id,
       name: website.name.trim(),
       url: website.url.trim(),
+      ...(isWebsiteIconChoice(icon) ? { icon } : {}),
       categoryId: categoryId === ALL_CATEGORY_ID || validCategoryIds.has(categoryId) ? categoryId : fallbackCategoryId,
     };
   });

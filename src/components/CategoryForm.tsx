@@ -1,5 +1,8 @@
 import { useContext, useState, type FormEvent } from "react";
-import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
+import { Alert, Button, Dialog, DialogActions, DialogContent, TextField } from "@mui/material";
+import CreateNewFolderOutlined from "@mui/icons-material/CreateNewFolderOutlined";
+import DriveFileRenameOutline from "@mui/icons-material/DriveFileRenameOutline";
+import DialogHeading from "./DialogHeading";
 import { GlobalContext } from "../context/GlobalContext";
 import { useLanguage } from "../i18n/language";
 
@@ -33,7 +36,9 @@ function CategoryEditor() {
   return (
     <Dialog open onClose={close} maxWidth="xs" fullWidth
       PaperProps={{ component: "form", noValidate: true, onSubmit: save }}>
-      <DialogTitle>{strings.category.dialogTitle(categoryFormMode)}</DialogTitle>
+      <DialogHeading icon={currentCategoryId ? DriveFileRenameOutline : CreateNewFolderOutlined}>
+        {strings.category.dialogTitle(categoryFormMode)}
+      </DialogHeading>
       <DialogContent>
         <TextField id="category-name" autoFocus required fullWidth margin="dense"
           label={strings.category.name} placeholder={strings.category.placeholder}
