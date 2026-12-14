@@ -15,3 +15,4 @@ The search heading uses locally bundled [Manrope Variable](https://fontsource.or
 The library heading uses the contrast-adjusted accent and the same type family as the search heading. The language selector applies to navigation, forms and search controls. User-created names are shown as saved.
 The active profile appears above Help and Settings in the sidebar. The compact rail shows only the profile initial, with the full name available in the tooltip. On mobile the profile appears below the categories.
 Dialogs share the same themed surface, border, heading and action spacing, with scrollable content when space is limited. The Browser Hub heading uses an accent gradient with a light or dark endpoint for contrast.
+Text and select fields share a neutral fill and an accent focus outline. In Settings, the selected accent preset uses the primary button style and the remaining presets use neutral outlines. The reset action is grouped in a red danger zone.

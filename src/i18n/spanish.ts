@@ -42,6 +42,9 @@ export const spanish: typeof english = {
     deleteMessage: "Los sitios de esta categoría se conservarán en tu biblioteca. Pasarán a la primera categoría que quede, si hay alguna.",
   },
   website: {
+    copyLink: "Copiar enlace",
+    copied: "Enlace copiado",
+    copyError: "No se pudo copiar el enlace.",
     name: "Nombre",
     url: "Dirección del sitio",
     dialogTitle: (mode) => mode === "Edit" ? "Editar sitio web" : "Añadir sitio web",
@@ -81,6 +84,7 @@ export const spanish: typeof english = {
     dismissPatch: "No volver a mostrar",
   },
   settings: {
+    dangerZone: "Zona de peligro",
     language: "Idioma",
     colors: { Jade: "Jade", Violet: "Violeta", Ocean: "Océano", Sky: "Cielo", Forest: "Bosque", Nature: "Naturaleza", Pumpkin: "Calabaza", Cherry: "Cereza" },
     title: "Ajustes",

@@ -27,7 +27,7 @@ export default function App() {
           <Layout profileName={active.name} onOpenProfiles={() => setProfilesOpen(true)} />
           <SettingsDialog mode={mode} primaryColor={primaryColor}
             onChangePrimaryColor={(color) => updatePreferences({ primaryColor: color })}
-            onChangeThemeMode={() => updatePreferences({ mode: mode === "dark" ? "light" : "dark" })} />
+            onChangeThemeMode={(nextMode) => updatePreferences({ mode: nextMode })} />
           <WebsiteForm />
           <CategoryForm />
         </GlobalContextProvider>

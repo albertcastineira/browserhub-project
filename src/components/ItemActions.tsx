@@ -6,6 +6,7 @@ import {
 import MoreHoriz from "@mui/icons-material/MoreHoriz";
 import EditOutlined from "@mui/icons-material/EditOutlined";
 import DeleteOutline from "@mui/icons-material/DeleteOutline";
+import ContentCopyOutlined from "@mui/icons-material/ContentCopyOutlined";
 import { useLanguage } from "../i18n/language";
 
 export interface ItemActionsHandle {
@@ -16,11 +17,12 @@ interface ItemActionsProps {
   name: string;
   onEdit: () => void;
   onDelete: () => void;
+  onCopy?: () => void;
   deleteMessage: string;
 }
 
 export default forwardRef<ItemActionsHandle, ItemActionsProps>(function ItemActions(
-  { name, onEdit, onDelete, deleteMessage }, ref,
+  { name, onEdit, onDelete, onCopy, deleteMessage }, ref,
 ) {
   const { strings } = useLanguage();
   const button = useRef<HTMLButtonElement>(null);
@@ -42,6 +44,11 @@ export default forwardRef<ItemActionsHandle, ItemActionsProps>(function ItemActi
         transformOrigin={{ vertical: "top", horizontal: "right" }}
         MenuListProps={{ "aria-labelledby": `${menuId}-trigger` }}
         slotProps={{ paper: { className: "item-action-menu" } }}>
+        {onCopy && (
+          <MenuItem onClick={() => { setMenuOpen(false); onCopy(); }}>
+            <ContentCopyOutlined fontSize="small" />{strings.website.copyLink}
+          </MenuItem>
+        )}
         <MenuItem onClick={() => { setMenuOpen(false); onEdit(); }}>
           <EditOutlined fontSize="small" />{strings.common.edit}
         </MenuItem>

@@ -240,6 +240,7 @@ body { min-width: 280px; }
 .search-submit.Mui-focusVisible { outline-offset: 1px; }
 .search-form .MuiInputBase-root { flex: 1; min-width: 0; color: inherit; color-scheme: inherit; }
 .search-form .MuiInputBase-input::placeholder { opacity: 1; color: var(--muted); }
+.search-form .MuiInputBase-input:focus::placeholder { opacity: 0; }
 .search-form .search-submit {
   flex: none;
   min-height: 44px;
@@ -310,17 +311,18 @@ body { min-width: 280px; }
   border: 1px solid var(--line);
   border-radius: 5px;
 }
-.website-card { min-width: 0; padding: 11px; }
+.website-card { display: flex; min-width: 0; }
 .website-card:hover, .website-card:focus-within {
   border-color: var(--accent);
   background: var(--accent-surface);
 }
-.site-card-top { display: flex; align-items: center; gap: 4px; }
+.site-card-top { display: flex; flex: 1; min-width: 0; }
 .site-link {
   display: flex;
   min-width: 0;
   flex: 1;
   gap: 10px;
+  padding: 11px 4px 11px 11px;
   align-items: center;
   border-radius: 4px;
   text-decoration: none;
@@ -339,7 +341,6 @@ a.site-link:hover strong { text-decoration: underline; }
 }
 .site-tile svg { width: 21px; height: 21px; }
 .site-tile > span:empty:not(.site-brand-icon), .site-brand-icon + .site-icon-fallback { display: none; }
-.site-link > svg { flex: none; font-size: 15px; }
 .site-details {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -351,6 +352,18 @@ a.site-link:hover strong { text-decoration: underline; }
 .site-details strong { font-size: 14px; line-height: 1.3; }
 .site-details span { color: var(--muted); font-size: 12px; }
 .item-actions.MuiIconButton-root { min-width: 32px; min-height: 32px; color: var(--muted); }
+.site-card-top > .item-actions.MuiIconButton-root { flex: none; width: 44px; border-radius: 0 4px 4px 0; }
+.item-actions.MuiIconButton-root > svg { color: currentColor; }
+.settings-danger {
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--danger) 55%, var(--surface));
+  border-radius: 6px;
+  background: var(--danger-surface);
+  color: var(--danger);
+}
+@media (hover: hover) {
+  .item-actions.MuiIconButton-root:not(:hover):not(:focus-visible):not(.Mui-focusVisible) { opacity: 0; }
+}
 .item-action-menu.MuiPaper-root {
   min-width: 148px;
   margin-top: 4px;

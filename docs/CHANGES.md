@@ -26,3 +26,5 @@
 - Matched bookmark and category action menus to the dashboard theme and preserved visible keyboard focus.
 - Showed only the profile avatar in the compact sidebar, with the full name in its tooltip.
 - Increased the minimum bookmark card width by 10 px while retaining the responsive grid.
+- Hid the header search hint while typing, made cards clickable outside their action area, added link copying, and refined Settings and form controls.
+- Gave the dark-mode switch a light thumb with a neutral border in both states.

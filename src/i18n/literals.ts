@@ -42,6 +42,9 @@ export const english = {
     deleteMessage: "The websites in this category will stay in your library. They will move to the first remaining category, if there is one.",
   },
   website: {
+    copyLink: "Copy link",
+    copied: "Link copied",
+    copyError: "Could not copy the link.",
     name: "Name",
     url: "Website address",
     dialogTitle: (mode: FormMode) => `${mode} website`,
@@ -81,6 +84,7 @@ export const english = {
     dismissPatch: "Hide until next update",
   },
   settings: {
+    dangerZone: "Danger zone",
     language: "Language",
     colors: { Jade: "Jade", Violet: "Violet", Ocean: "Ocean", Sky: "Sky", Forest: "Forest", Nature: "Nature", Pumpkin: "Pumpkin", Cherry: "Cherry" },
     title: "Settings",

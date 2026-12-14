@@ -73,6 +73,8 @@ export function buildAppTheme(mode: PaletteMode, primaryColor: string) {
             "--aurora-opacity": dark ? 0.79 : 0.51,
             "--accent-on": contrastText,
             "--focus": accent,
+            "--danger": error,
+            "--danger-surface": `color-mix(in srgb, ${error} 8%, ${paper})`,
             "--dialog-gutter": "clamp(12px, 4vw, 32px)",
             "--dialog-padding": "clamp(16px, 4vw, 24px)",
           },
@@ -91,7 +93,7 @@ export function buildAppTheme(mode: PaletteMode, primaryColor: string) {
             },
           },
           outlined: ({ ownerState }) => ({
-            borderColor: ownerState.color === "error" ? error : accent,
+            borderColor: ownerState.color === "inherit" ? border : ownerState.color === "error" ? error : accent,
           }),
         },
       },
@@ -100,17 +102,32 @@ export function buildAppTheme(mode: PaletteMode, primaryColor: string) {
       },
       MuiOutlinedInput: {
         styleOverrides: {
+          root: {
+            backgroundColor: panel,
+            borderRadius: 6,
+            "&:hover:not(.Mui-disabled):not(.Mui-error) .MuiOutlinedInput-notchedOutline": { borderColor: ink },
+            "&.Mui-focused:not(.Mui-error) .MuiOutlinedInput-notchedOutline": { borderColor: accent },
+          },
           notchedOutline: { borderColor: border },
+        },
+      },
+      MuiSelect: {
+        styleOverrides: { icon: { color: secondary } },
+      },
+      MuiMenu: {
+        styleOverrides: {
+          paper: { backgroundImage: "none", border: `1px solid ${divider}`, borderRadius: 6 },
         },
       },
       MuiSwitch: {
         styleOverrides: {
           switchBase: {
-            color: paper,
+            color: "#f8f8fa",
+            "&.Mui-checked": { color: "#f8f8fa" },
             "&.Mui-checked + .MuiSwitch-track": { backgroundColor: accent, opacity: 1 },
-            "&.Mui-checked .MuiSwitch-thumb": { backgroundColor: contrastText },
             "&.Mui-focusVisible": { outlineOffset: -4 },
           },
+          thumb: { border: "1px solid #565463" },
           track: { backgroundColor: border, opacity: 1 },
         },
       },
