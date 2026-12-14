@@ -1,0 +1,145 @@
+import type { english } from "./literals";
+
+export const spanish: typeof english = {
+  common: {
+    edit: "Editar",
+    delete: "Eliminar",
+    save: "Guardar",
+    cancel: "Cancelar",
+    close: "Cerrar",
+    help: "Ayuda",
+    settings: "Ajustes",
+    skip: "Saltar al contenido principal",
+    actions: (name) => `Acciones de ${name}`,
+    deleteTitle: (name) => `¿Eliminar ${name}?`,
+    nameError: "Introduce un nombre.",
+    storageError: "El navegador no pudo guardar los cambios. Revisa sus ajustes de almacenamiento e inténtalo de nuevo.",
+    invalidData: "No se pudo leer la biblioteca guardada. BrowserHub ha cargado la biblioteca predeterminada.",
+  },
+  sidebar: {
+    newCategory: "Nueva categoría",
+    collapse: "Plegar barra lateral",
+    expand: "Expandir barra lateral",
+    library: "Ver categorías",
+  },
+  profile: {
+    title: "Perfiles",
+    open: (name) => `Cambiar de perfil, perfil actual ${name}`,
+    name: "Nombre del perfil",
+    create: "Crear perfil",
+    duplicate: "Ya existe un perfil con ese nombre.",
+    rename: (name) => `Renombrar el perfil ${name}`,
+    delete: (name) => `Eliminar el perfil ${name}`,
+    deleteTitle: (name) => `¿Eliminar el perfil ${name}?`,
+    deleteMessage: "Se eliminarán definitivamente los marcadores, las categorías y los ajustes de este perfil.",
+  },
+  category: {
+    all: "Todos los sitios",
+    title: "Categorías",
+    name: "Categoría",
+    dialogTitle: (mode) => mode === "Edit" ? "Editar categoría" : "Crear categoría",
+    placeholder: "P. ej., Lectura",
+    deleteMessage: "Los sitios de esta categoría se conservarán en tu biblioteca. Pasarán a la primera categoría que quede, si hay alguna.",
+  },
+  website: {
+    name: "Nombre",
+    url: "Dirección del sitio",
+    dialogTitle: (mode) => mode === "Edit" ? "Editar sitio web" : "Añadir sitio web",
+    urlError: "Introduce una dirección web válida con HTTP o HTTPS.",
+    deleteMessage: "Este sitio se eliminará de tu biblioteca.",
+    emptyState: "Todavía no hay sitios en esta categoría.",
+    noMatches: "No hay sitios que coincidan con el filtro.",
+    filter: "Buscar por nombre o URL",
+    clearFilter: "Borrar filtro",
+    uncategorized: "Sin categoría",
+    createButton: "Añadir sitio",
+    count: (count) => `${count.toLocaleString("es")} ${count === 1 ? "sitio" : "sitios"}`,
+    open: (name) => `Abrir ${name} en una pestaña nueva`,
+  },
+  search: {
+    title: "Browser Hub",
+    placeholders: {
+      web: "Buscar en Google",
+      images: "Buscar imágenes",
+      videos: "Buscar vídeos",
+      maps: "Buscar en Maps",
+      news: "Buscar noticias",
+    },
+    submit: "Buscar",
+    modeLabel: "Tipo de búsqueda",
+    modes: { web: "Web", images: "Imágenes", videos: "Vídeos", maps: "Mapas", news: "Noticias" },
+  },
+  firstTime: {
+    title: (version) => `Novedades de Browser Hub ${version}`,
+    description: "Estos cambios facilitan organizar tus enlaces y personalizar tu espacio.",
+    changes: [
+      "Browser Hub estrena una nueva identidad visual y una interfaz modernizada, desde la cabecera de búsqueda hasta la barra lateral, las tarjetas y los diálogos.",
+      "Crea perfiles separados para tus marcadores y preferencias. Tu biblioteca y tus ajustes anteriores pasan al perfil User.",
+      "Elige español o inglés, modo claro u oscuro y un color de acento para cada perfil.",
+      "Encuentra sitios por nombre o URL, cambia de categoría con las flechas y pliega la barra lateral cuando necesites más espacio.",
+    ],
+    dismissPatch: "No volver a mostrar",
+  },
+  settings: {
+    language: "Idioma",
+    colors: { Jade: "Jade", Violet: "Violeta", Ocean: "Océano", Sky: "Cielo", Forest: "Bosque", Nature: "Naturaleza", Pumpkin: "Calabaza", Cherry: "Cereza" },
+    title: "Ajustes",
+    themeSectionTitle: "Apariencia",
+    toggleDarkMode: "Modo oscuro",
+    selectTheme: "Color de acento",
+    manageDataSectionTitle: "Copia de seguridad",
+    import: "Importar copia",
+    export: "Exportar copia",
+    resetData: "Restaurar valores iniciales",
+    replaceWarning: "Se reemplazarán todos los sitios y categorías de tu biblioteca.",
+    replace: "Reemplazar biblioteca",
+    importError: "El archivo no es una copia válida de BrowserHub. Tu biblioteca sigue intacta.",
+    saved: "Se ha reemplazado tu biblioteca.",
+  },
+  help: {
+    title: "Ayuda",
+    author: "Creado por",
+    intro: "Browser Hub reúne la búsqueda en Google y tus sitios guardados. La barra principal abre Google y el filtro de la biblioteca encuentra enlaces que ya has guardado.",
+    sections: {
+      search: {
+        title: "Buscar en Google",
+        paragraphs: [
+          "Web es el modo predeterminado. Elige Imágenes, Vídeos, Mapas o Noticias para cambiar el destino y luego pulsa Intro o Buscar. Los resultados se abren en una pestaña nueva.",
+        ],
+      },
+      websites: {
+        title: "Guardar y encontrar sitios",
+        paragraphs: [
+          "Pulsa Añadir sitio, introduce un nombre y una dirección web, y elige una categoría o deja el sitio sin categoría. Selecciona la tarjeta para abrirlo, o usa su menú de tres puntos para editarlo o eliminarlo.",
+          "Escribe parte del nombre o de la URL en el filtro. Selecciona Todos los sitios si quieres buscar en todas las categorías del perfil activo.",
+        ],
+      },
+      categories: {
+        title: "Organizar por categorías",
+        paragraphs: [
+          "Pulsa el signo más junto a Categorías para crear una. Selecciona una categoría para ver sus sitios o usa las flechas cuando estés en la lista de categorías. El menú de tres puntos permite renombrar o eliminar una categoría.",
+          "Si eliminas una categoría, sus sitios se conservan. Pasan a la primera categoría que quede o se quedan sin categoría si no hay ninguna.",
+        ],
+      },
+      profiles: {
+        title: "Cambiar de perfil",
+        paragraphs: [
+          "Pulsa el perfil en la barra lateral para cambiar de perfil, crear uno, renombrarlo o eliminarlo. Cada perfil tiene sus propios marcadores, categorías y ajustes. Eliminar un perfil requiere confirmación y borra sus datos.",
+        ],
+      },
+      settings: {
+        title: "Idioma y apariencia",
+        paragraphs: [
+          "En Ajustes puedes elegir español o inglés, el modo claro u oscuro y el color de acento. Estas preferencias se guardan en el perfil activo.",
+        ],
+      },
+      backups: {
+        title: "Hacer una copia de seguridad",
+        paragraphs: [
+          "Los datos se guardan en este navegador. Usa Exportar copia en Ajustes para descargar un JSON con los marcadores y categorías del perfil activo.",
+          "Importar copia reemplaza la biblioteca activa después de confirmar. Restaurar valores iniciales recupera los sitios y categorías de ejemplo en ese perfil.",
+        ],
+      },
+    },
+  },
+};

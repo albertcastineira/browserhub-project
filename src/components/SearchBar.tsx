@@ -1,102 +1,59 @@
-import React, { useState } from "react";
-import Paper from "@mui/material/Paper";
-import InputBase from "@mui/material/InputBase";
-import SearchIcon from "@mui/icons-material/Search";
-import DirectionsIcon from "@mui/icons-material/Directions";
-import NewspaperIcon from "@mui/icons-material/Newspaper";
-import ImageIcon from "@mui/icons-material/Image";
-import SlideshowIcon from "@mui/icons-material/Slideshow";
-import Tab from "@mui/material/Tab";
-import Tabs from "@mui/material/Tabs";
+import { useState, type FormEvent } from "react";
+import { Button, InputBase } from "@mui/material";
+import ArrowForwardRounded from "@mui/icons-material/ArrowForwardRounded";
+import SearchOutlined from "@mui/icons-material/SearchOutlined";
+import ImageOutlined from "@mui/icons-material/ImageOutlined";
+import PlayCircleOutline from "@mui/icons-material/PlayCircleOutline";
+import MapOutlined from "@mui/icons-material/MapOutlined";
+import NewspaperOutlined from "@mui/icons-material/NewspaperOutlined";
 import { openExternalUrlInNewTab } from "../utils/helpers";
-import { SEARCH_TYPES, SearchType } from "../utils/constants";
-import { UI_LITERALS } from "../i18n/literals";
+import { SEARCH_TYPES, type SearchType } from "../utils/constants";
+import { useLanguage } from "../i18n/language";
+
+const modes = [
+  { type: SEARCH_TYPES.DEFAULT, key: "web", Icon: SearchOutlined, params: {} },
+  { type: SEARCH_TYPES.IMAGES, key: "images", Icon: ImageOutlined, params: { udm: "2" } },
+  { type: SEARCH_TYPES.VIDEOS, key: "videos", Icon: PlayCircleOutline, params: { udm: "7" } },
+  { type: SEARCH_TYPES.MAPS, key: "maps", Icon: MapOutlined, params: {} },
+  { type: SEARCH_TYPES.NEWS, key: "news", Icon: NewspaperOutlined, params: { tbm: "nws" } },
+] as const;
 
 export default function SearchBar() {
-  const [searchType, setSearchType] = useState<SearchType>(
-    SEARCH_TYPES.DEFAULT,
-  );
+  const { strings } = useLanguage();
+  const [searchType, setSearchType] = useState<SearchType>(SEARCH_TYPES.DEFAULT);
   const [query, setQuery] = useState("");
+  const mode = modes.find(({ type }) => type === searchType) ?? modes[0];
 
-  const handleChange = (_event: React.SyntheticEvent, newValue: string) => {
-    setSearchType(newValue as SearchType);
-  };
-
-  const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
+  function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (query.trim()) {
-      const baseUrl = "https://www.google.com/search?q=";
-      switch (searchType) {
-        case SEARCH_TYPES.DEFAULT:
-          openExternalUrlInNewTab(`${baseUrl}${encodeURIComponent(query)}`);
-          break;
-        case SEARCH_TYPES.IMAGES:
-          openExternalUrlInNewTab(
-            `${baseUrl}${encodeURIComponent(query)}&udm=2`,
-          );
-          break;
-        case SEARCH_TYPES.VIDEOS:
-          openExternalUrlInNewTab(
-            `${baseUrl}${encodeURIComponent(query)}&udm=7`,
-          );
-          break;
-        case SEARCH_TYPES.MAPS:
-          openExternalUrlInNewTab(
-            `https://www.google.com/maps?q=${encodeURIComponent(query)}`,
-          );
-          break;
-        case SEARCH_TYPES.NEWS:
-          openExternalUrlInNewTab(
-            `${baseUrl}${encodeURIComponent(query)}&tbm=nws`,
-          );
-          break;
-        default:
-          openExternalUrlInNewTab(baseUrl);
-      }
-    }
-  };
+    const term = query.trim();
+    if (!term) return;
+
+    const path = searchType === SEARCH_TYPES.MAPS ? "maps" : "search";
+    const url = new URL(path, "https://www.google.com/");
+    url.search = new URLSearchParams({ q: term, ...mode.params }).toString();
+    openExternalUrlInNewTab(url.href);
+  }
 
   return (
-    <Paper
-      component="form"
-      sx={{
-        p: "2px 4px",
-        display: "flex",
-        alignItems: "center",
-        width: "100%",
-      }}
-      onSubmit={handleSearch}
-    >
-      <InputBase
-        sx={{
-          ml: 1,
-          flex: 1,
-          minWidth: 120,
-        }}
-        placeholder={UI_LITERALS.search.placeholder(searchType)}
-        inputProps={{ "aria-label": UI_LITERALS.search.ariaLabel(searchType) }}
-        value={query}
-        autoComplete="off"
-        autoCorrect="off"
-        onChange={(e) => setQuery(e.target.value)}
-      />
-      <Tabs
-        value={searchType}
-        onChange={handleChange}
-        indicatorColor="primary"
-        textColor="primary"
-        variant="scrollable"
-        scrollButtons={false}
-        allowScrollButtonsMobile
-        aria-label="search type tabs"
-        sx={{ flexShrink: 0, maxWidth: "60%" }}
-      >
-        <Tab value={SEARCH_TYPES.DEFAULT} icon={<SearchIcon />} />
-        <Tab value={SEARCH_TYPES.IMAGES} icon={<ImageIcon />} />
-        <Tab value={SEARCH_TYPES.VIDEOS} icon={<SlideshowIcon />} />
-        <Tab value={SEARCH_TYPES.MAPS} icon={<DirectionsIcon />} />
-        <Tab value={SEARCH_TYPES.NEWS} icon={<NewspaperIcon />} />
-      </Tabs>
-    </Paper>
+    <section className="search-panel" aria-labelledby="search-title">
+      <div className="search-content">
+        <h1 id="search-title">{strings.search.title}</h1>
+        <form className="search-form" role="search" onSubmit={search}>
+          <InputBase type="search" placeholder={strings.search.placeholders[mode.key]}
+            inputProps={{ "aria-label": strings.search.placeholders[mode.key] }}
+            autoComplete="off" value={query} onChange={(event) => setQuery(event.target.value)} />
+          <Button className="search-submit" type="submit" variant="contained" endIcon={<ArrowForwardRounded />}>
+            {strings.search.submit}
+          </Button>
+        </form>
+        <div className="search-modes" role="group" aria-label={strings.search.modeLabel}>
+          {modes.map(({ type, key, Icon }) => (
+            <Button key={type} startIcon={<Icon />} aria-pressed={searchType === type}
+              onClick={() => setSearchType(type)}>{strings.search.modes[key]}</Button>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }

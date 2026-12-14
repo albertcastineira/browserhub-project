@@ -1,139 +1,46 @@
-import { LOCAL_STORAGE_KEYS } from "./constants";
-
-export const getBrandFromUrl = (url: string): string => {
-  try {
-    const parsedUrl = new URL(url);
-    const hostname = parsedUrl.hostname;
-    const parts = hostname.split(".");
-    let brand: string;
-
-    if (parts.length >= 2) {
-      if (parts[0] === "www") {
-        brand = parts[1];
-      } else {
-        brand = parts[0];
-      }
-    } else {
-      brand = hostname;
-    }
-
-    return `simple-icons:${brand}`;
-  } catch (error) {
-    console.error("Invalid URL:", error);
-    return "material-symbols:language";
-  }
-};
-
-export const normalizeExternalUrl = (rawUrl: string): string | null => {
+export function normalizeExternalUrl(rawUrl: string): string | null {
   const value = rawUrl.trim();
+  if (!value || /\s/.test(value) || value.startsWith("//")) return null;
 
-  if (!value) {
-    return null;
-  }
-
-  // If no protocol is provided, default to https for external navigation.
-  const withProtocol = /^[a-zA-Z][a-zA-Z\d+.-]*:/.test(value)
-    ? value
-    : `https://${value}`;
+  const explicitScheme = /^[a-z][a-z\d+.-]*:/i.test(value);
+  const hostWithPort = /^(?:localhost|[\w-]+(?:\.[\w-]+)+):\d+(?:[/?#]|$)/i.test(value);
+  const withProtocol = explicitScheme && !hostWithPort ? value : `https://${value}`;
 
   try {
     const parsed = new URL(withProtocol);
-
-    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
-      return parsed.toString();
-    }
-
-    return null;
+    return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.href : null;
   } catch {
     return null;
   }
-};
+}
 
-export const getNextSequentialId = (items: Array<{ id: string }>): string => {
-  const maxId = items.reduce((currentMax, item) => {
-    const numericId = Number.parseInt(item.id, 10);
-    return Number.isNaN(numericId)
-      ? currentMax
-      : Math.max(currentMax, numericId);
+export function getNextSequentialId(items: { id: string }[]): string {
+  const used = new Set(items.map(({ id }) => id));
+  const highest = items.reduce((max, { id }) => {
+    const number = Number(id);
+    return Number.isSafeInteger(number) ? Math.max(max, number) : max;
   }, 0);
+  let candidate = highest < Number.MAX_SAFE_INTEGER ? highest + 1 : 1;
+  while (used.has(String(candidate))) candidate += 1;
+  return String(candidate);
+}
 
-  return String(maxId + 1);
-};
-
-export const openExternalUrlInNewTab = (rawUrl: string): boolean => {
+export function openExternalUrlInNewTab(rawUrl: string): void {
   const url = normalizeExternalUrl(rawUrl);
-
-  if (!url) {
-    console.warn("Invalid external URL:", rawUrl);
-    return false;
-  }
-
-  const popup = window.open(url, "_blank", "noopener,noreferrer");
-
-  if (popup) {
-    popup.opener = null;
-    return true;
-  }
-
-  // Fallback when popup blockers prevent window.open.
+  if (!url) return;
   const anchor = document.createElement("a");
   anchor.href = url;
   anchor.target = "_blank";
   anchor.rel = "noopener noreferrer";
   anchor.click();
-  return true;
-};
+}
 
-export const downloadStoredBrowserData = (): void => {
-  const data = localStorage.getItem(LOCAL_STORAGE_KEYS.STORED_DATA);
-
-  const filename = "BrowserHub-StoredData.json";
-
-  if (!data) {
-    console.error(`No data found for key: ${LOCAL_STORAGE_KEYS.STORED_DATA}`);
-    return;
-  }
-
-  try {
-    const jsonData = JSON.parse(data);
-    const blob = new Blob([JSON.stringify(jsonData, null, 2)], {
-      type: "application/json",
-    });
-    const url = window.URL.createObjectURL(blob);
-
-    const a = document.createElement("a");
-    a.style.display = "none";
-    a.href = url;
-    a.download = filename;
-
-    document.body.appendChild(a);
-    a.click();
-    window.URL.revokeObjectURL(url);
-    document.body.removeChild(a);
-
-    console.log(`File ${filename} downloaded successfully.`);
-  } catch (error) {
-    console.error("Error parsing JSON data:", error);
-  }
-};
-
-export const loadStoredBrowserData = (file: File): void => {
-  const reader = new FileReader();
-
-  reader.onload = (event) => {
-    const data = event.target?.result as string;
-
-    try {
-      const jsonData = JSON.parse(data);
-      localStorage.setItem(
-        LOCAL_STORAGE_KEYS.STORED_DATA,
-        JSON.stringify(jsonData),
-      );
-      console.log("Data loaded successfully.");
-    } catch (error) {
-      console.error("Error parsing JSON data:", error);
-    }
-  };
-
-  reader.readAsText(file);
-};
+export function downloadBrowserData(data: object): void {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = "BrowserHub-StoredData.json";
+  anchor.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

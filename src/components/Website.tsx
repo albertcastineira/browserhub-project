@@ -1,117 +1,49 @@
-import React, { useState } from "react";
-import { Icon } from "@iconify/react";
-import { Box, Button, Menu, MenuItem } from "@mui/material";
-import EditIcon from "@mui/icons-material/Edit";
-import DeleteIcon from "@mui/icons-material/Delete";
-import LanguageIcon from "@mui/icons-material/Language";
-import { openExternalUrlInNewTab } from "../utils/helpers";
-import { UI_LITERALS } from "../i18n/literals";
+import { useRef } from "react";
+import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
+import ItemActions, { type ItemActionsHandle } from "./ItemActions";
+import WebsiteIcon from "./WebsiteIcon";
+import { normalizeExternalUrl } from "../utils/helpers";
+import { useLanguage } from "../i18n/language";
 
-export interface WebsiteProps {
+interface WebsiteProps {
   name: string;
-  iconName: string;
   url: string;
-  categoryId: string;
   onDelete: () => void;
   onEdit: () => void;
 }
 
-const Website: React.FC<WebsiteProps> = ({
-  categoryId,
-  name,
-  url,
-  iconName,
-  onDelete,
-  onEdit,
-}) => {
-  const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
-
-  const handleOpenNewTab = (event: React.MouseEvent<HTMLButtonElement>) => {
-    event.preventDefault();
-    openExternalUrlInNewTab(url);
-  };
-
-  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-    event.preventDefault();
-    setAnchorEl(event.currentTarget);
-  };
-
-  const handleClose = () => {
-    setAnchorEl(null);
-  };
-
-  return (
+export default function Website({ name, url, onDelete, onEdit }: WebsiteProps) {
+  const { strings } = useLanguage();
+  const actions = useRef<ItemActionsHandle>(null);
+  const href = normalizeExternalUrl(url);
+  const host = href ? new URL(href).hostname.replace(/^www\./, "") : "";
+  const displayAddress = host || url;
+  const details = (
     <>
-      <Box sx={{ bgcolor: "primary.main", borderRadius: 1 }}>
-        <Button
-          id={`Website_${name}_${categoryId}`}
-          onClick={handleOpenNewTab}
-          onContextMenu={handleClick}
-          sx={{
-            width: "100%",
-            height: "8em",
-            fontWeight: "bold",
-            paddingTop: 6,
-            color: "white",
-          }}
-          style={{ textTransform: "none" }}
-          disableRipple
-        >
-          <Box
-            sx={{
-              position: "absolute",
-              top: "23px",
-              zIndex: 10,
-              width: "100%",
-            }}
-          >
-            <LanguageIcon sx={{ fontSize: "32px" }} />
-          </Box>
-          <Box
-            sx={{ bgcolor: "primary.main", zIndex: 100, width: "100%" }}
-            className="website-icon"
-          >
-            <Icon icon={iconName} width="30" height="30" />
-          </Box>
-
-          {name}
-        </Button>
-      </Box>
-      <Menu
-        anchorEl={anchorEl}
-        open={Boolean(anchorEl)}
-        onClose={handleClose}
-        anchorOrigin={{
-          vertical: "center",
-          horizontal: "center",
-        }}
-        transformOrigin={{
-          vertical: "center",
-          horizontal: "center",
-        }}
-      >
-        <MenuItem
-          onClick={() => {
-            handleClose();
-            onEdit();
-          }}
-          disableRipple
-        >
-          <EditIcon sx={{ marginRight: 1 }} /> {UI_LITERALS.common.edit}
-        </MenuItem>
-        <MenuItem
-          onClick={() => {
-            handleClose();
-            onDelete();
-          }}
-          disableRipple
-          sx={{ color: "red" }}
-        >
-          <DeleteIcon sx={{ marginRight: 1 }} /> {UI_LITERALS.common.delete}
-        </MenuItem>
-      </Menu>
+      <WebsiteIcon host={host} />
+      <span className="site-details">
+        <strong title={name}>{name}</strong>
+        <span title={href ?? url}>{displayAddress}</span>
+      </span>
     </>
   );
-};
 
-export default Website;
+  return (
+    <li className="website-card" onContextMenu={(event) => {
+      event.preventDefault();
+      actions.current?.open();
+    }}>
+      <div className="site-card-top">
+        {href ? (
+          <a className="site-link" href={href} target="_blank" rel="noopener noreferrer"
+            aria-label={strings.website.open(name)}>
+            {details}
+            <OpenInNewRounded aria-hidden="true" />
+          </a>
+        ) : <div className="site-link">{details}</div>}
+        <ItemActions ref={actions} name={name} onEdit={onEdit} onDelete={onDelete}
+          deleteMessage={strings.website.deleteMessage} />
+      </div>
+    </li>
+  );
+}

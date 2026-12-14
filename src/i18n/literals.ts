@@ -1,6 +1,6 @@
-import { FormMode, SearchType } from "../utils/constants";
+import type { FormMode } from "../utils/constants";
 
-export const UI_LITERALS = {
+export const english = {
   common: {
     edit: "Edit",
     delete: "Delete",
@@ -9,75 +9,137 @@ export const UI_LITERALS = {
     close: "Close",
     help: "Help",
     settings: "Settings",
+    skip: "Skip to main content",
+    actions: (name: string) => `Actions for ${name}`,
+    deleteTitle: (name: string) => `Delete ${name}?`,
+    nameError: "Enter a name.",
+    storageError: "Changes could not be saved in this browser. Check the browser storage settings and try again.",
+    invalidData: "The saved library could not be read. BrowserHub has loaded the default library.",
   },
   sidebar: {
-    appNamePrimary: "Browser",
-    appNameSecondary: "Hub",
     newCategory: "New category",
+    collapse: "Collapse sidebar",
+    expand: "Expand sidebar",
+    library: "Browse categories",
+  },
+  profile: {
+    title: "Profiles",
+    open: (name: string) => `Switch profile, current profile ${name}`,
+    name: "Profile name",
+    create: "Create profile",
+    duplicate: "A profile with this name already exists.",
+    rename: (name: string) => `Rename profile ${name}`,
+    delete: (name: string) => `Delete profile ${name}`,
+    deleteTitle: (name: string) => `Delete profile ${name}?`,
+    deleteMessage: "This profile’s bookmarks, categories and settings will be permanently deleted.",
   },
   category: {
+    all: "All websites",
     title: "Categories",
+    name: "Category",
     dialogTitle: (mode: FormMode) => `${mode} category`,
-    placeholder: "My Category",
+    placeholder: "e.g. Reading",
+    deleteMessage: "The websites in this category will stay in your library. They will move to the first remaining category, if there is one.",
   },
   website: {
-    dialogTitle: (mode: FormMode) => `${mode} Website`,
-    placeholderName: "My Website",
-    placeholderUrl: "https://my-website.url.com/",
-    selectCategoryPlaceholder: "Select a Category",
-    emptyState: "No websites found.",
-    createButton: "Website",
+    name: "Name",
+    url: "Website address",
+    dialogTitle: (mode: FormMode) => `${mode} website`,
+    urlError: "Enter a valid website address using HTTP or HTTPS.",
+    deleteMessage: "This website will be removed from your library.",
+    emptyState: "There are no websites in this category yet.",
+    noMatches: "No websites match your filter.",
+    filter: "Search by name or URL",
+    clearFilter: "Clear filter",
+    uncategorized: "Uncategorized",
+    createButton: "Add website",
+    count: (count: number) => `${count} ${count === 1 ? "website" : "websites"}`,
+    open: (name: string) => `Open ${name} in a new tab`,
   },
   search: {
-    placeholder: (searchType: SearchType) => `${searchType} search ...`,
-    ariaLabel: (searchType: SearchType) => `search google ${searchType}`,
+    title: "Browser Hub",
+    placeholders: {
+      web: "Search Google",
+      images: "Search Google Images",
+      videos: "Search Google Videos",
+      maps: "Search Google Maps",
+      news: "Search Google News",
+    },
+    submit: "Search",
+    modeLabel: "Search type",
+    modes: { web: "Web", images: "Images", videos: "Videos", maps: "Maps", news: "News" },
   },
   firstTime: {
-    title: "Welcome to BrowserHub",
-    versionPrefix: "Version",
-    patchNotesTitle: "New in this patch",
-    patchSummary:
-      "This release improves category consistency, UI coherence, and stability in core interactions.",
-    patchChanges: [
-      "Improved category filtering behavior and duplicate handling.",
-      "Centralized UI literals for easier text maintenance.",
-      "Improved external link opening reliability in production.",
+    title: (version: string) => `What's new in Browser Hub ${version}`,
+    description: "Organize your links and customize your workspace with these changes.",
+    changes: [
+      "Browser Hub has a new visual identity and a modernized interface, from the search header to the sidebar, bookmark cards and dialogs.",
+      "Create separate profiles for your bookmarks and preferences. Your previous library and settings move to User.",
+      "Choose English or Spanish, light or dark mode, and an accent color for each profile.",
+      "Find saved sites by name or URL, move through categories with the arrow keys, and use the compact sidebar when you need more space.",
     ],
-    description:
-      "BrowserHub is a web application that allows you to save your favorite websites and access them easily. You can create, edit and delete categories and websites. To edit or delete just right click on the category or website.",
-    themeHint:
-      "You can customize the theme and the main color of the application in the settings tab.",
-    authorPrefix: "This application was created and developed by",
+    dismissPatch: "Hide until next update",
   },
   settings: {
+    language: "Language",
+    colors: { Jade: "Jade", Violet: "Violet", Ocean: "Ocean", Sky: "Sky", Forest: "Forest", Nature: "Nature", Pumpkin: "Pumpkin", Cherry: "Cherry" },
     title: "Settings",
-    themeSectionTitle: "Theme",
-    toggleDarkMode: "Toggle dark mode:",
-    selectTheme: "Select your theme:",
-    manageDataSectionTitle: "Manage data",
-    import: "Import",
-    export: "Export",
-    dangerZone: "Danger zone",
-    resetData: "Reset data to default",
+    themeSectionTitle: "Appearance",
+    toggleDarkMode: "Dark mode",
+    selectTheme: "Accent color",
+    manageDataSectionTitle: "Library backup",
+    import: "Import backup",
+    export: "Export backup",
+    resetData: "Reset to defaults",
+    replaceWarning: "This replaces all websites and categories in your current library.",
+    replace: "Replace library",
+    importError: "This file is not a valid BrowserHub backup. Your library is unchanged.",
+    saved: "Your library has been replaced.",
   },
   help: {
     title: "Help",
+    author: "Created by",
+    intro: "Browser Hub brings Google search and your saved websites together. The search bar opens Google, and the library filter finds links you have already saved.",
     sections: {
-      searchbarTitle: "Searchbar",
-      searchbarText:
-        "On the top of the screen there is a searchbar where you can search on google using a selected option. There are 5 options: normal search, images, videos, news and maps.",
-      categoriesTitle: "Categories",
-      categoriesText:
-        'On the left sidebar there is a list of categories. You can create, edit and delete categories by right clicking on them. The only category that cannot be deleted is the "All categories" category.',
-      websitesTitle: "Websites",
-      websitesText:
-        "On the bottom right corner of the screen there is a button to add a new website. You can also edit and delete websites by right clicking on them.",
-      themeTitle: "Theme and customization",
-      themeText:
-        "On the settings tab you can change the main color theme and the theme mode (light or dark).",
-      persistenceTitle: "Data persistence",
-      persistenceText:
-        "BrowserHub uses localStorage for data persistence. This means that your data will be saved on your browser and will be available even if you close the tab or the browser. If you need to manage your data you can go to the settings tab and export, import or restore the data.",
+      search: {
+        title: "Search Google",
+        paragraphs: [
+          "Web is the default search mode. Choose Images, Videos, Maps or News to change the destination, then press Enter or select Search. Results open in a new tab.",
+        ],
+      },
+      websites: {
+        title: "Save and find websites",
+        paragraphs: [
+          "Choose Add website, enter a name and a web address, and select a category or leave the site uncategorized. Open the saved site by selecting its card, or use the three-dot menu to edit or delete it.",
+          "Enter part of a name or URL in the library filter. Select All websites first to search across every category in the active profile.",
+        ],
+      },
+      categories: {
+        title: "Organize with categories",
+        paragraphs: [
+          "Use the plus button next to Categories to create one. Select a category to see its sites, or use the arrow keys while the category list has focus. The three-dot menu lets you rename or delete a category.",
+          "Deleting a category keeps its sites. They move to the first remaining category, or become uncategorized if none remains.",
+        ],
+      },
+      profiles: {
+        title: "Switch between profiles",
+        paragraphs: [
+          "Select the profile button in the sidebar to switch, create, rename or delete profiles. Each profile has its own bookmarks, categories and preferences. Deleting a profile requires confirmation and removes its data.",
+        ],
+      },
+      settings: {
+        title: "Language and appearance",
+        paragraphs: [
+          "In Settings, choose English or Spanish, light or dark mode, and an accent color. Your choices are saved for the active profile.",
+        ],
+      },
+      backups: {
+        title: "Back up your library",
+        paragraphs: [
+          "Your data is stored in this browser. Use Export backup in Settings to download the active profile’s bookmarks and categories as a JSON file.",
+          "Import backup replaces the active library after confirmation. Reset to defaults restores the starter bookmarks and categories for that profile.",
+        ],
+      },
     },
   },
-} as const;
+};

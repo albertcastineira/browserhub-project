@@ -1,50 +1,25 @@
-# React + TypeScript + Vite
+# Browser Hub
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Browser Hub es un panel web personal para guardar marcadores por categorías y buscar en Google desde un mismo lugar. Puedes encontrar un enlace por su nombre o URL y elegir entre búsqueda web, imágenes, vídeos, mapas y noticias.
 
-Currently, two official plugins are available:
+![Browser Hub en español, con la biblioteca de marcadores y el tema oscuro](docs/images/browser-hub.png)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Funciones
 
-## Expanding the ESLint configuration
+- **Biblioteca de marcadores.** Añade, edita y organiza enlaces. Filtra por nombre o URL y cambia de categoría con el ratón o las flechas del teclado.
+- **Perfiles locales.** Cada perfil guarda sus propios marcadores, categorías y preferencias. Los datos de versiones anteriores pasan al perfil **User**.
+- **Interfaz personalizable.** Elige español o inglés, modo claro u oscuro y un color de acento. La barra lateral se puede plegar en escritorio y se adapta a pantallas pequeñas.
+- **Copias de seguridad.** Exporta o importa la biblioteca del perfil activo en formato JSON desde Ajustes.
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+Los perfiles y las preferencias se guardan en el almacenamiento local del navegador. La aplicación está desarrollada con React, TypeScript, Vite y Material UI.
 
-- Configure the top-level `parserOptions` property like this:
+## Desarrollo local
 
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+```sh
+npm ci
+npm run dev
 ```
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
+Usa `npm run lint`, `npm test` y `npm run build` para revisar, probar y compilar el proyecto.
 
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
-
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
-```
+Creado por [Albert Castiñeira](https://www.albertcasti.com).

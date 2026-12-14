@@ -1,130 +1,51 @@
-import React, { useContext, useEffect, useState } from "react";
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  FormControl,
-  InputAdornment,
-  SelectChangeEvent,
-  Stack,
-  TextField,
-} from "@mui/material";
-import LabelIcon from "@mui/icons-material/Label";
+import { useContext, useState, type FormEvent } from "react";
+import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField } from "@mui/material";
 import { GlobalContext } from "../context/GlobalContext";
-import { EMPTY_CATEGORY } from "../context/defaultValues";
-import { Category } from "../domain/interfaces/Category.interface";
-import { getNextSequentialId } from "../utils/helpers";
-import { UI_LITERALS } from "../i18n/literals";
+import { useLanguage } from "../i18n/language";
 
-const CategoryForm: React.FC = () => {
-  const {
-    currentCategoryId,
-    findCategory,
-    createCategory,
-    updateCategory,
-    categories,
-    categoryFormOpen,
-    setCategoryFormOpen,
-    categoryFormMode,
-  } = useContext(GlobalContext);
+export default function CategoryForm() {
+  const { categoryFormOpen, currentCategoryId } = useContext(GlobalContext);
+  return categoryFormOpen ? <CategoryEditor key={currentCategoryId} /> : null;
+}
 
-  const [currentCategory, setCurrentCategory] =
-    useState<Category>(EMPTY_CATEGORY);
+function CategoryEditor() {
+  const { strings } = useLanguage();
+  const { currentCategoryId, findCategory, createCategory, updateCategory,
+    setCategoryFormOpen, categoryFormMode } = useContext(GlobalContext);
+  const [name, setName] = useState(() => findCategory(currentCategoryId)?.name ?? "");
+  const [submitted, setSubmitted] = useState(false);
+  const [saveError, setSaveError] = useState(false);
+  const close = () => setCategoryFormOpen(false);
 
-  useEffect(() => {
-    if (currentCategoryId) {
-      const category = findCategory(currentCategoryId);
-      setCurrentCategory(category || EMPTY_CATEGORY);
-    } else {
-      setCurrentCategory(EMPTY_CATEGORY);
-    }
-  }, [currentCategoryId, findCategory]);
+  function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSubmitted(true);
+    const cleanName = name.trim();
+    if (!cleanName) return;
 
-  const handleChange =
-    (field: keyof Category) =>
-    (
-      event:
-        | React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-        | SelectChangeEvent<string>,
-    ) => {
-      const value = event.target.value;
-      setCurrentCategory((prev) => ({
-        ...prev,
-        [field]: value,
-      }));
-    };
-
-  const handleSave = () => {
-    const updatedCategory = {
-      ...currentCategory,
-      name: currentCategory.name.trim(),
-    };
-
-    if (updatedCategory.id) {
-      updateCategory(updatedCategory.id, updatedCategory);
-    } else {
-      updatedCategory.id = getNextSequentialId(categories);
-      createCategory(updatedCategory);
-    }
-
-    setCategoryFormOpen(false);
-  };
+    const success = currentCategoryId
+      ? updateCategory(currentCategoryId, { name: cleanName })
+      : createCategory({ id: "", name: cleanName });
+    if (success) close();
+    else setSaveError(true);
+  }
 
   return (
-    <Dialog
-      open={categoryFormOpen}
-      onClose={() => setCategoryFormOpen(false)}
-      maxWidth="xs"
-      fullWidth={true}
-      PaperProps={{
-        sx: {
-          borderRadius: 3,
-          border: 1,
-          borderColor: "divider",
-          backgroundColor: "background.default",
-          backgroundImage: "none",
-        },
-      }}
-    >
-      <DialogTitle
-        sx={{ borderBottom: 1, borderColor: "divider", px: 3, py: 2.25 }}
-      >
-        {UI_LITERALS.category.dialogTitle(categoryFormMode)}
-      </DialogTitle>
-      <DialogContent sx={{ px: 3, pt: "20px !important", pb: 1.75 }}>
-        <FormControl sx={{ minWidth: "100%" }}>
-          <Stack spacing={2}>
-            <TextField
-              id="input-with-icon-adornment"
-              value={currentCategory.name}
-              placeholder={UI_LITERALS.category.placeholder}
-              onChange={handleChange("name")}
-              autoComplete="off"
-              slotProps={{
-                input: {
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <LabelIcon />
-                    </InputAdornment>
-                  ),
-                },
-              }}
-            />
-          </Stack>
-        </FormControl>
+    <Dialog open onClose={close} maxWidth="xs" fullWidth
+      PaperProps={{ component: "form", noValidate: true, onSubmit: save }}>
+      <DialogTitle>{strings.category.dialogTitle(categoryFormMode)}</DialogTitle>
+      <DialogContent>
+        <TextField id="category-name" autoFocus required fullWidth margin="dense"
+          label={strings.category.name} placeholder={strings.category.placeholder}
+          value={name} onChange={(event) => setName(event.target.value)} autoComplete="off"
+          error={submitted && !name.trim()}
+          helperText={submitted && !name.trim() ? strings.common.nameError : undefined} />
+        {saveError && <Alert severity="error">{strings.common.storageError}</Alert>}
       </DialogContent>
-      <DialogActions sx={{ px: 3, pb: 2, pt: 1.5, gap: 1, flexWrap: "wrap" }}>
-        <Button color="secondary" onClick={() => setCategoryFormOpen(false)}>
-          {UI_LITERALS.common.cancel}
-        </Button>
-        <Button color="primary" variant="contained" onClick={handleSave}>
-          {UI_LITERALS.common.save}
-        </Button>
+      <DialogActions>
+        <Button onClick={close}>{strings.common.cancel}</Button>
+        <Button type="submit" variant="contained">{strings.common.save}</Button>
       </DialogActions>
     </Dialog>
   );
-};
-
-export default CategoryForm;
+}

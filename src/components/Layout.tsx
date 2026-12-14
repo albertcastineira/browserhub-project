@@ -1,53 +1,30 @@
-import React, { useContext } from "react";
-import { Box, Grid2, useTheme } from "@mui/material";
+import { useState } from "react";
+import { Box, useMediaQuery } from "@mui/material";
 import Sidebar from "./SideBar";
 import SearchBar from "./SearchBar";
 import WebsiteList from "./WebsiteList";
-import { GlobalContext } from "../context/GlobalContext";
+import { useLanguage } from "../i18n/language";
 
-const Layout: React.FC = () => {
-  const theme = useTheme();
-  const { setSettingsOpen } = useContext(GlobalContext);
+interface LayoutProps {
+  profileName: string;
+  onOpenProfiles: () => void;
+}
 
-  const handleOpenSettings = () => {
-    setSettingsOpen(true);
-  };
+export default function Layout({ profileName, onOpenProfiles }: LayoutProps) {
+  const { strings } = useLanguage();
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const desktop = useMediaQuery("(min-width: 900px)");
+  const compact = desktop && sidebarCollapsed;
 
   return (
-    <Grid2 container>
-      <Box
-        sx={{
-          width: "100%",
-          minHeight: "100vh",
-          [theme.breakpoints.up("md")]: {
-            width: "300px",
-          },
-          boxShadow: 3,
-          borderRight: 1,
-          borderColor: "divider",
-          background:
-            theme.palette.mode === "light"
-              ? "linear-gradient(180deg, #ffffff 0%, #f4f8ff 100%)"
-              : "linear-gradient(180deg, #1a2030 0%, #141a28 100%)",
-        }}
-      >
-        <Sidebar handleOpenSettings={handleOpenSettings} />
-      </Box>
-      <Box
-        sx={{
-          width: "100%",
-          [theme.breakpoints.up("md")]: {
-            width: "calc(100% - 300px)",
-          },
-          bgcolor: "background.default",
-        }}
-        p={2}
-      >
+    <div className="workspace" data-compact={compact}>
+      <a className="skip-link" href="#main-content">{strings.common.skip}</a>
+      <Sidebar desktop={desktop} compact={compact} onToggle={() => setSidebarCollapsed(!sidebarCollapsed)}
+        profileName={profileName} onOpenProfiles={onOpenProfiles} />
+      <Box component="main" id="main-content" tabIndex={-1} className="main-content">
         <SearchBar />
         <WebsiteList />
       </Box>
-    </Grid2>
+    </div>
   );
-};
-
-export default Layout;
+}

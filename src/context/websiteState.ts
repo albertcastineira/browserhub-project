@@ -1,6 +1,6 @@
 import { Category } from "../domain/interfaces/Category.interface";
 import { Website } from "../domain/interfaces/Website.interface";
-import { ALL_CATEGORY_ID } from "../utils/constants";
+import { ALL_CATEGORY_ID, NEW_WEBSITE_ID } from "../utils/constants";
 import { getNextSequentialId } from "../utils/helpers";
 
 export const getFallbackCategoryId = (categories: Category[]): string => {
@@ -19,6 +19,28 @@ export const filterWebsitesByCategory = (
     : websites;
 };
 
+function normalizeSearchText(value: string) {
+  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+export function filterWebsitesByText(websites: Website[], query: string): Website[] {
+  const text = normalizeSearchText(query.trim());
+  if (!text) return websites;
+
+  const terms = text.split(/\s+/);
+  return websites.filter(({ name, url }) => {
+    let decodedUrl = url;
+    try {
+      decodedUrl = decodeURIComponent(url);
+    } catch {
+      // Some legacy addresses contain unescaped percent signs.
+    }
+
+    const searchable = normalizeSearchText(`${name}\n${url}\n${decodedUrl}`);
+    return terms.every((term) => searchable.includes(term));
+  });
+}
+
 export const sanitizeWebsites = (
   websites: Website[],
   categories: Category[],
@@ -30,50 +52,28 @@ export const sanitizeWebsites = (
       .filter((categoryId) => categoryId !== ALL_CATEGORY_ID),
   );
 
-  const normalizedWebsites: Website[] = [];
+  const reserved = websites.map(({ id }) => ({ id: id.trim() }));
+  const used = new Set([NEW_WEBSITE_ID]);
+  let nextId = Number(getNextSequentialId(reserved));
+  const reservedIds = new Set(reserved.map(({ id }) => id));
 
-  websites.forEach((website) => {
-    const desiredId = website.id?.trim();
-    const idAlreadyUsed = normalizedWebsites.some(
-      (item) => item.id === desiredId,
-    );
+  return websites.map((website) => {
+    let id = website.id.trim();
+    if (!id || used.has(id)) {
+      while (reservedIds.has(String(nextId)) || used.has(String(nextId))) {
+        nextId = nextId < Number.MAX_SAFE_INTEGER ? nextId + 1 : 1;
+      }
+      id = String(nextId);
+    }
+    used.add(id);
 
-    const safeId =
-      desiredId && !idAlreadyUsed
-        ? desiredId
-        : getNextSequentialId(normalizedWebsites);
-
-    const safeCategoryId = validCategoryIds.has(website.categoryId)
-      ? website.categoryId
-      : fallbackCategoryId;
-
-    normalizedWebsites.push({
+    const categoryId = website.categoryId.trim();
+    return {
       ...website,
-      id: safeId,
+      id,
       name: website.name.trim(),
       url: website.url.trim(),
-      categoryId: safeCategoryId,
-    });
+      categoryId: categoryId === ALL_CATEGORY_ID || validCategoryIds.has(categoryId) ? categoryId : fallbackCategoryId,
+    };
   });
-
-  return normalizedWebsites;
-};
-
-export const areWebsitesEqual = (
-  left: Website[],
-  right: Website[],
-): boolean => {
-  return (
-    left.length === right.length &&
-    left.every((website, index) => {
-      const rightWebsite = right[index];
-
-      return (
-        website.id === rightWebsite.id &&
-        website.name === rightWebsite.name &&
-        website.url === rightWebsite.url &&
-        website.categoryId === rightWebsite.categoryId
-      );
-    })
-  );
 };

@@ -1,242 +1,128 @@
-import React, { useContext, useEffect, useState } from "react";
+import { useContext, useRef, useState, type ChangeEvent } from "react";
 import {
-  Box,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
-  Divider,
-  Stack,
-  Switch,
-  Typography,
+  Alert, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle,
+  Divider, FormControlLabel, MenuItem, Stack, Switch, TextField, Typography, type PaletteMode,
 } from "@mui/material";
+import DownloadOutlined from "@mui/icons-material/DownloadOutlined";
+import UploadOutlined from "@mui/icons-material/UploadOutlined";
 import { defaultThemePrimaryColors } from "../theme/theme";
-import DownloadIcon from "@mui/icons-material/Download";
-import FileUploadIcon from "@mui/icons-material/FileUpload";
-import PaletteIcon from "@mui/icons-material/Palette";
-import StorageIcon from "@mui/icons-material/Storage";
-import WarningAmberIcon from "@mui/icons-material/WarningAmber";
-import SettingsIcon from "@mui/icons-material/Settings";
 import { GlobalContext } from "../context/GlobalContext";
-import { downloadStoredBrowserData } from "../utils/helpers";
-import { LOCAL_STORAGE_KEYS } from "../utils/constants";
-import { DEFAULT_CATEGORIES, DEFAULT_WEBSITES } from "../context/defaultValues";
-import { UI_LITERALS } from "../i18n/literals";
+import { downloadBrowserData } from "../utils/helpers";
+import { defaultBrowserData, parseBrowserData, type BrowserData } from "../context/browserData";
+import { languages, useLanguage } from "../i18n/language";
 
 interface SettingsDialogProps {
-  onChangePrimaryColor: (newColor: string) => void;
-  mode: string | undefined;
-  onChangeThemeMode: () => void;
+  mode: PaletteMode;
+  primaryColor: string;
+  onChangePrimaryColor: (newColor: string) => boolean;
+  onChangeThemeMode: () => boolean;
 }
 
-const SettingsDialog: React.FC<SettingsDialogProps> = ({
-  onChangePrimaryColor,
-  onChangeThemeMode,
-  mode,
-}) => {
-  const [isDarkModeEnabled, setIsDarkModeEnabled] = useState(mode === "dark");
-  const { settingsOpen, setSettingsOpen, setCategories, setWebsites } =
-    useContext(GlobalContext);
+export default function SettingsDialog(props: SettingsDialogProps) {
+  const { settingsOpen } = useContext(GlobalContext);
+  return settingsOpen ? <SettingsPanel {...props} /> : null;
+}
 
-  useEffect(() => {
-    setIsDarkModeEnabled(mode === "dark");
-  }, [mode]);
+function SettingsPanel({ mode, primaryColor, onChangePrimaryColor, onChangeThemeMode }: SettingsDialogProps) {
+  const { strings, language, setLanguage } = useLanguage();
+  const { setSettingsOpen, categories, websites, replaceData } = useContext(GlobalContext);
+  const [pending, setPending] = useState<{ kind: "import" | "reset"; data: BrowserData } | null>(null);
+  const [feedback, setFeedback] = useState<"importError" | "storageError" | "saved" | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const [reading, setReading] = useState(false);
+  const labels = strings.settings;
+  const close = () => setSettingsOpen(false);
 
-  const handleClose = () => {
-    setSettingsOpen(false);
-  };
-
-  const handleFileChange = async (event: Event) => {
-    const input = event.target as HTMLInputElement;
-    if (input.files && input.files.length > 0) {
-      const file = input.files[0];
-
-      try {
-        const fileContent = await file.text();
-        const parsedData = JSON.parse(fileContent) as {
-          categories?: unknown;
-          websites?: unknown;
-        };
-
-        if (
-          Array.isArray(parsedData.categories) &&
-          Array.isArray(parsedData.websites)
-        ) {
-          setCategories(parsedData.categories);
-          setWebsites(parsedData.websites);
-          localStorage.setItem(
-            LOCAL_STORAGE_KEYS.STORED_DATA,
-            JSON.stringify(parsedData),
-          );
-        } else {
-          console.error("Invalid data format in local storage.");
-        }
-      } catch (error) {
-        console.error("Error handling file change:", error);
-      }
-    } else {
-      console.warn("No file selected.");
+  async function readBackup(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setReading(true);
+    setFeedback(null);
+    try {
+      const data = parseBrowserData(JSON.parse(await file.text()));
+      setPending({ kind: "import", data });
+    } catch {
+      setFeedback("importError");
+    } finally {
+      setReading(false);
     }
-  };
+  }
 
-  const handleImportClick = () => {
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = ".json";
-    input.onchange = (event) => {
-      void handleFileChange(event);
-    };
-    input.click();
-  };
-
-  const handleResetData = () => {
-    setCategories(DEFAULT_CATEGORIES);
-    setWebsites(DEFAULT_WEBSITES);
-    localStorage.setItem(
-      LOCAL_STORAGE_KEYS.STORED_DATA,
-      JSON.stringify({
-        categories: DEFAULT_CATEGORIES,
-        websites: DEFAULT_WEBSITES,
-      }),
-    );
-  };
+  function applyReplacement() {
+    if (!pending) return;
+    const success = replaceData(pending.data);
+    setFeedback(success ? "saved" : "storageError");
+    if (success) setPending(null);
+  }
 
   return (
-    <Dialog
-      open={settingsOpen}
-      onClose={handleClose}
-      maxWidth="sm"
-      fullWidth
-      PaperProps={{
-        sx: {
-          borderRadius: 3,
-          border: 1,
-          borderColor: "divider",
-          backgroundColor: "background.default",
-          backgroundImage: "none",
-        },
-      }}
-    >
-      <DialogTitle
-        sx={{ borderBottom: 1, borderColor: "divider", px: 3, py: 2.25 }}
-      >
-        <Stack direction="row" spacing={1} alignItems="center">
-          <SettingsIcon fontSize="small" />
-          <span>{UI_LITERALS.settings.title}</span>
-        </Stack>
-      </DialogTitle>
-      <DialogContent sx={{ px: 3, pt: "20px !important", pb: 1.75 }}>
-        <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
-          <PaletteIcon fontSize="small" color="primary" />
-          <Typography variant="subtitle1" fontWeight={700}>
-            {UI_LITERALS.settings.themeSectionTitle}
-          </Typography>
-        </Stack>
-        <DialogContentText sx={{ marginBottom: 1 }}>
-          {UI_LITERALS.settings.toggleDarkMode}
-        </DialogContentText>
-        <Switch
-          checked={isDarkModeEnabled}
-          onChange={() => {
-            onChangeThemeMode();
-            setIsDarkModeEnabled(!isDarkModeEnabled);
-          }}
-        />
-
-        <DialogContentText sx={{ marginTop: 3 }}>
-          {UI_LITERALS.settings.selectTheme}
-        </DialogContentText>
-        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mt: 1 }}>
-          {defaultThemePrimaryColors.map((color) => (
-            <Box key={color.color} sx={{ textAlign: "center" }}>
-              <Button
-                key={color.name}
-                onClick={() => onChangePrimaryColor(color.color)}
-                sx={{
-                  backgroundColor: color.color,
-                  color: "white",
-                  px: 2,
-                  py: 0.5,
-                  minWidth: 72,
-                  borderRadius: "999px",
-                }}
-              >
-                {color.name}
-              </Button>
-            </Box>
-          ))}
-        </Box>
-
-        <Divider sx={{ marginTop: 2.5 }} />
-
-        <Stack
-          direction="row"
-          spacing={1}
-          alignItems="center"
-          sx={{ mt: 2, mb: 1 }}
-        >
-          <StorageIcon fontSize="small" color="primary" />
-          <Typography variant="subtitle1" fontWeight={700}>
-            {UI_LITERALS.settings.manageDataSectionTitle}
-          </Typography>
-        </Stack>
-
-        <Box>
-          <Button
-            startIcon={<FileUploadIcon />}
-            variant="contained"
-            onClick={handleImportClick}
-            sx={{ marginRight: 2 }}
-          >
-            {UI_LITERALS.settings.import}
-          </Button>
-          <Button
-            onClick={() => downloadStoredBrowserData()}
-            startIcon={<DownloadIcon />}
-            variant="outlined"
-          >
-            {UI_LITERALS.settings.export}
-          </Button>
-        </Box>
-
-        <Box
-          sx={{
-            marginTop: 3,
-            borderRadius: 2,
-            p: 1.75,
-            border: 1,
-            borderColor: "error.main",
-            backgroundColor: (theme) =>
-              theme.palette.mode === "dark"
-                ? "rgba(211, 47, 47, 0.16)"
-                : "rgba(211, 47, 47, 0.08)",
-          }}
-        >
-          <Stack direction="row" spacing={1} alignItems="center">
-            <WarningAmberIcon fontSize="small" color="error" />
-            <Typography variant="subtitle1" color="error" fontWeight={700}>
-              {UI_LITERALS.settings.dangerZone}
-            </Typography>
+    <>
+      <Dialog open onClose={close} maxWidth="xs" fullWidth>
+        <DialogTitle>{labels.title}</DialogTitle>
+        <DialogContent>
+          <Stack spacing={2}>
+            <TextField select id="settings-language" size="small" label={labels.language} value={language}
+              onChange={(event) => {
+                const next = event.target.value;
+                if (next === "en" || next === "es") {
+                  if (!setLanguage(next)) setFeedback("storageError");
+                }
+              }}>
+              <MenuItem value="en" lang="en">{languages.en}</MenuItem>
+              <MenuItem value="es" lang="es">{languages.es}</MenuItem>
+            </TextField>
+            <Divider />
+            <Stack spacing={1}>
+              <Typography component="h3" variant="subtitle1" fontWeight={700}>{labels.themeSectionTitle}</Typography>
+              <FormControlLabel control={<Switch checked={mode === "dark"} onChange={() => {
+                if (!onChangeThemeMode()) setFeedback("storageError");
+              }} />}
+                label={labels.toggleDarkMode} />
+              <Typography variant="body2" color="text.secondary">{labels.selectTheme}</Typography>
+              <Stack direction="row" useFlexGap flexWrap="wrap" spacing={1}>
+                {defaultThemePrimaryColors.map(({ name, color }) => (
+                  <Button key={color} size="small" variant={primaryColor === color ? "contained" : "outlined"}
+                    aria-pressed={primaryColor === color} onClick={() => {
+                      if (!onChangePrimaryColor(color)) setFeedback("storageError");
+                    }}
+                    startIcon={<span aria-hidden="true" style={{
+                      background: color, border: "1px solid currentColor", borderRadius: "50%", width: 12, height: 12,
+                    }} />}>{labels.colors[name]}</Button>
+                ))}
+              </Stack>
+            </Stack>
+            <Divider />
+            <Typography component="h3" variant="subtitle1" fontWeight={700}>{labels.manageDataSectionTitle}</Typography>
+            <Stack direction="row" useFlexGap flexWrap="wrap" spacing={1}>
+              <input ref={input} type="file" accept=".json,application/json" hidden onChange={readBackup} />
+              <Button variant="outlined" startIcon={<UploadOutlined />} disabled={reading}
+                onClick={() => input.current?.click()}>{labels.import}</Button>
+              <Button variant="outlined" startIcon={<DownloadOutlined />}
+                onClick={() => downloadBrowserData({ categories, websites })}>{labels.export}</Button>
+            </Stack>
+            {feedback && <Alert severity={feedback === "saved" ? "success" : "error"}>{feedback === "storageError" ? strings.common.storageError : labels[feedback]}</Alert>}
+            <Divider />
+            <Button color="error" sx={{ alignSelf: "flex-start" }} disabled={reading}
+              onClick={() => {
+                setFeedback(null);
+                setPending({ kind: "reset", data: defaultBrowserData });
+              }}>{labels.resetData}</Button>
           </Stack>
-          <Button
-            variant="outlined"
-            onClick={() => handleResetData()}
-            sx={{ marginTop: 2 }}
-            color="secondary"
-          >
-            {UI_LITERALS.settings.resetData}
-          </Button>
-        </Box>
-      </DialogContent>
-      <DialogActions sx={{ px: 3, pb: 2, pt: 1.5, gap: 1, flexWrap: "wrap" }}>
-        <Button color="secondary" onClick={handleClose}>
-          {UI_LITERALS.common.close}
-        </Button>
-      </DialogActions>
-    </Dialog>
+        </DialogContent>
+        <DialogActions><Button onClick={close}>{strings.common.close}</Button></DialogActions>
+      </Dialog>
+      <Dialog open={Boolean(pending)} onClose={() => setPending(null)} maxWidth="xs" fullWidth>
+        <DialogTitle>{pending?.kind === "reset" ? labels.resetData : labels.import}</DialogTitle>
+        <DialogContent>
+          <DialogContentText>{labels.replaceWarning}</DialogContentText>
+          {feedback === "storageError" && <Alert severity="error" sx={{ mt: 2 }}>{strings.common.storageError}</Alert>}
+        </DialogContent>
+        <DialogActions>
+          <Button autoFocus onClick={() => setPending(null)}>{strings.common.cancel}</Button>
+          <Button variant="contained" color="error" onClick={applyReplacement}>{labels.replace}</Button>
+        </DialogActions>
+      </Dialog>
+    </>
   );
-};
-
-export default SettingsDialog;
+}

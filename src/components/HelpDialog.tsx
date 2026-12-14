@@ -1,124 +1,68 @@
-import React, { useContext } from "react";
-import Dialog from "@mui/material/Dialog";
-import DialogTitle from "@mui/material/DialogTitle";
-import DialogContent from "@mui/material/DialogContent";
-import DialogActions from "@mui/material/DialogActions";
-import Button from "@mui/material/Button";
+import { useContext } from "react";
+import {
+  Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Divider, Link, Stack, Typography,
+} from "@mui/material";
+import FolderOutlined from "@mui/icons-material/FolderOutlined";
+import HelpOutline from "@mui/icons-material/HelpOutline";
+import BookmarkBorder from "@mui/icons-material/BookmarkBorder";
+import PaletteOutlined from "@mui/icons-material/PaletteOutlined";
+import PersonOutline from "@mui/icons-material/PersonOutline";
+import SearchOutlined from "@mui/icons-material/SearchOutlined";
+import StorageOutlined from "@mui/icons-material/StorageOutlined";
 import { GlobalContext } from "../context/GlobalContext";
-import { Stack, Typography, DialogContentText } from "@mui/material";
-import { UI_LITERALS } from "../i18n/literals";
-import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
-import SearchIcon from "@mui/icons-material/Search";
-import CategoryIcon from "@mui/icons-material/Category";
-import LanguageIcon from "@mui/icons-material/Language";
-import PaletteIcon from "@mui/icons-material/Palette";
-import StorageIcon from "@mui/icons-material/Storage";
+import { useLanguage } from "../i18n/language";
 
-const HelpDialog: React.FC = () => {
+const sections = [
+  { key: "search", Icon: SearchOutlined },
+  { key: "websites", Icon: BookmarkBorder },
+  { key: "categories", Icon: FolderOutlined },
+  { key: "profiles", Icon: PersonOutline },
+  { key: "settings", Icon: PaletteOutlined },
+  { key: "backups", Icon: StorageOutlined },
+] as const;
+
+export default function HelpDialog() {
+  const { strings } = useLanguage();
   const { helpDialogOpen, setHelpDialogOpen } = useContext(GlobalContext);
+  const close = () => setHelpDialogOpen(false);
 
   return (
-    <Dialog
-      open={helpDialogOpen}
-      onClose={() => setHelpDialogOpen(false)}
-      maxWidth="md"
-      fullWidth={true}
-      PaperProps={{
-        sx: {
-          borderRadius: 3,
-          border: 1,
-          borderColor: "divider",
-          backgroundColor: "background.default",
-          backgroundImage: "none",
-        },
-      }}
-    >
-      <DialogTitle
-        sx={{ borderBottom: 1, borderColor: "divider", px: 3, py: 2.25 }}
-      >
+    <Dialog open={helpDialogOpen} onClose={close} maxWidth="sm" fullWidth scroll="paper">
+      <DialogTitle>
         <Stack direction="row" spacing={1} alignItems="center">
-          <HelpOutlineIcon fontSize="small" />
-          <span>{UI_LITERALS.help.title}</span>
+          <HelpOutline fontSize="small" />
+          <span>{strings.help.title}</span>
         </Stack>
       </DialogTitle>
-      <DialogContent sx={{ px: 3, pt: "20px !important", pb: 1.75 }}>
-        <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.5 }}>
-          <SearchIcon fontSize="small" color="primary" />
-          <Typography variant="subtitle1" fontWeight={700}>
-            {UI_LITERALS.help.sections.searchbarTitle}
-          </Typography>
+      <DialogContent>
+        <Stack spacing={2}>
+          <DialogContentText>{strings.help.intro}</DialogContentText>
+          {sections.map(({ key, Icon }) => {
+            const section = strings.help.sections[key];
+            return (
+              <Stack component="section" key={key} spacing={0.5} aria-labelledby={`help-${key}`}>
+                <Stack direction="row" spacing={1} alignItems="center">
+                  <Icon fontSize="small" />
+                  <Typography id={`help-${key}`} component="h3" variant="subtitle1" fontWeight={750}>
+                    {section.title}
+                  </Typography>
+                </Stack>
+                {section.paragraphs.map((paragraph) => (
+                  <DialogContentText key={paragraph} variant="body2">{paragraph}</DialogContentText>
+                ))}
+              </Stack>
+            );
+          })}
+          <Divider />
+          <DialogContentText variant="body2">
+            {strings.help.author}{" "}
+            <Link href="https://www.albertcasti.com" target="_blank" rel="noopener noreferrer" underline="always">
+              Albert Castiñeira
+            </Link>
+          </DialogContentText>
         </Stack>
-        <DialogContentText>
-          {UI_LITERALS.help.sections.searchbarText}
-        </DialogContentText>
-
-        <Stack
-          direction="row"
-          spacing={1}
-          alignItems="center"
-          sx={{ mt: 2, mb: 0.5 }}
-        >
-          <CategoryIcon fontSize="small" color="primary" />
-          <Typography variant="subtitle1" fontWeight={700}>
-            {UI_LITERALS.help.sections.categoriesTitle}
-          </Typography>
-        </Stack>
-        <DialogContentText>
-          {UI_LITERALS.help.sections.categoriesText}
-        </DialogContentText>
-
-        <Stack
-          direction="row"
-          spacing={1}
-          alignItems="center"
-          sx={{ mt: 2, mb: 0.5 }}
-        >
-          <LanguageIcon fontSize="small" color="primary" />
-          <Typography variant="subtitle1" fontWeight={700}>
-            {UI_LITERALS.help.sections.websitesTitle}
-          </Typography>
-        </Stack>
-        <DialogContentText>
-          {UI_LITERALS.help.sections.websitesText}
-        </DialogContentText>
-
-        <Stack
-          direction="row"
-          spacing={1}
-          alignItems="center"
-          sx={{ mt: 2, mb: 0.5 }}
-        >
-          <PaletteIcon fontSize="small" color="primary" />
-          <Typography variant="subtitle1" fontWeight={700}>
-            {UI_LITERALS.help.sections.themeTitle}
-          </Typography>
-        </Stack>
-        <DialogContentText>
-          {UI_LITERALS.help.sections.themeText}
-        </DialogContentText>
-
-        <Stack
-          direction="row"
-          spacing={1}
-          alignItems="center"
-          sx={{ mt: 2, mb: 0.5 }}
-        >
-          <StorageIcon fontSize="small" color="primary" />
-          <Typography variant="subtitle1" fontWeight={700}>
-            {UI_LITERALS.help.sections.persistenceTitle}
-          </Typography>
-        </Stack>
-        <DialogContentText>
-          {UI_LITERALS.help.sections.persistenceText}
-        </DialogContentText>
       </DialogContent>
-      <DialogActions sx={{ px: 3, pb: 2, pt: 1.5, gap: 1, flexWrap: "wrap" }}>
-        <Button onClick={() => setHelpDialogOpen(false)} color="secondary">
-          {UI_LITERALS.common.close}
-        </Button>
-      </DialogActions>
+      <DialogActions><Button onClick={close}>{strings.common.close}</Button></DialogActions>
     </Dialog>
   );
-};
-
-export default HelpDialog;
+}

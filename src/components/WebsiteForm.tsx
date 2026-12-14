@@ -1,192 +1,72 @@
-import React, { useContext, useEffect, useState } from "react";
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  FormControl,
-  InputAdornment,
-  MenuItem,
-  Select,
-  SelectChangeEvent,
-  Stack,
-  TextField,
-} from "@mui/material";
-import LinkIcon from "@mui/icons-material/Link";
-import LanguageIcon from "@mui/icons-material/Language";
+import { useContext, useState, type FormEvent } from "react";
+import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, TextField } from "@mui/material";
 import { GlobalContext } from "../context/GlobalContext";
-import { Website } from "../domain/interfaces/Website.interface";
 import { EMPTY_WEBSITE } from "../context/defaultValues";
+import { getFallbackCategoryId } from "../context/websiteState";
 import { ALL_CATEGORY_ID, NEW_WEBSITE_ID } from "../utils/constants";
-import { UI_LITERALS } from "../i18n/literals";
+import { normalizeExternalUrl } from "../utils/helpers";
+import { useLanguage } from "../i18n/language";
 
-const WebsiteForm: React.FC = () => {
-  const {
-    websiteFormOpen,
-    setWebsiteFormOpen,
-    websiteFormMode,
-    categories,
-    createWebsite,
-    currentWebsiteId,
-    findWebsite,
-    updateWebsite,
-  } = useContext(GlobalContext);
+export default function WebsiteForm() {
+  const { websiteFormOpen, currentWebsiteId } = useContext(GlobalContext);
+  return websiteFormOpen ? <WebsiteEditor key={currentWebsiteId} /> : null;
+}
 
-  const [currentWebsite, setCurrentWebsite] = useState<Website>(EMPTY_WEBSITE);
-  const [isSaving, setIsSaving] = useState(false);
+function WebsiteEditor() {
+  const { strings } = useLanguage();
+  const { setWebsiteFormOpen, websiteFormMode, categories, selectedCategory,
+    createWebsite, currentWebsiteId, findWebsite, updateWebsite } = useContext(GlobalContext);
+  const selectable = categories.filter(({ id }) => id !== ALL_CATEGORY_ID);
+  const [draft, setDraft] = useState(() => findWebsite(currentWebsiteId) ?? {
+    ...EMPTY_WEBSITE,
+    categoryId: selectedCategory === ALL_CATEGORY_ID ? getFallbackCategoryId(categories) : selectedCategory,
+  });
+  const [submitted, setSubmitted] = useState(false);
+  const [saveError, setSaveError] = useState(false);
+  const close = () => setWebsiteFormOpen(false);
+  const name = draft.name.trim();
+  const url = normalizeExternalUrl(draft.url);
 
-  const selectableCategories = categories.filter(
-    (category) => category.id !== ALL_CATEGORY_ID,
-  );
-
-  useEffect(() => {
-    if (currentWebsiteId) {
-      const website = findWebsite(currentWebsiteId);
-      setCurrentWebsite(website || EMPTY_WEBSITE);
-    } else {
-      setCurrentWebsite(EMPTY_WEBSITE);
-    }
-  }, [currentWebsiteId, findWebsite]);
-
-  useEffect(() => {
-    if (!websiteFormOpen) {
-      setIsSaving(false);
-    }
-  }, [websiteFormOpen]);
-
-  const handleChange =
-    (field: keyof Website) =>
-    (
-      event:
-        | React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-        | SelectChangeEvent<string>,
-    ) => {
-      const value = event.target.value;
-      setCurrentWebsite((prev) => ({
-        ...prev,
-        [field]: value,
-      }));
-    };
-
-  const handleSave = () => {
-    if (isSaving) {
-      return;
-    }
-
-    const normalizedWebsite: Website = {
-      ...currentWebsite,
-      name: currentWebsite.name.trim(),
-      url: currentWebsite.url.trim(),
-      categoryId:
-        currentWebsite.categoryId || selectableCategories[0]?.id || "",
-    };
-
-    if (!normalizedWebsite.name || !normalizedWebsite.url) {
-      return;
-    }
-
-    setIsSaving(true);
-
-    if (currentWebsiteId !== NEW_WEBSITE_ID) {
-      updateWebsite(currentWebsiteId, normalizedWebsite);
-    } else {
-      createWebsite(normalizedWebsite);
-    }
-
-    setWebsiteFormOpen(false);
-  };
+  function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSubmitted(true);
+    if (!name || !url) return;
+    const updated = { ...draft, name, url };
+    const success = currentWebsiteId === NEW_WEBSITE_ID
+      ? createWebsite(updated)
+      : updateWebsite(currentWebsiteId, updated);
+    if (success) close();
+    else setSaveError(true);
+  }
 
   return (
-    <Dialog
-      open={websiteFormOpen}
-      onClose={() => setWebsiteFormOpen(false)}
-      maxWidth="xs"
-      fullWidth
-      PaperProps={{
-        sx: {
-          borderRadius: 3,
-          border: 1,
-          borderColor: "divider",
-          backgroundColor: "background.default",
-          backgroundImage: "none",
-        },
-      }}
-    >
-      <DialogTitle
-        sx={{ borderBottom: 1, borderColor: "divider", px: 3, py: 2.25 }}
-      >
-        {UI_LITERALS.website.dialogTitle(websiteFormMode)}
-      </DialogTitle>
-      <DialogContent sx={{ px: 3, pt: "20px !important", pb: 1.75 }}>
-        <FormControl fullWidth>
-          <Stack spacing={2}>
-            <TextField
-              id="input-website-name"
-              placeholder={UI_LITERALS.website.placeholderName}
-              value={currentWebsite.name}
-              onChange={handleChange("name")}
-              autoComplete="off"
-              slotProps={{
-                input: {
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <LanguageIcon />
-                    </InputAdornment>
-                  ),
-                },
-              }}
-            />
-            <TextField
-              id="input-website-url"
-              placeholder={UI_LITERALS.website.placeholderUrl}
-              value={currentWebsite.url}
-              onChange={handleChange("url")}
-              autoComplete="off"
-              slotProps={{
-                input: {
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <LinkIcon />
-                    </InputAdornment>
-                  ),
-                },
-              }}
-            />
-            <Select
-              id="website-category"
-              value={currentWebsite.categoryId}
-              onChange={handleChange("categoryId")}
-              displayEmpty
-              fullWidth
-            >
-              <MenuItem value="" disabled>
-                {UI_LITERALS.website.selectCategoryPlaceholder}
-              </MenuItem>
-              {selectableCategories.map((category) => (
-                <MenuItem key={category.id} value={category.id}>
-                  {category.name}
-                </MenuItem>
-              ))}
-            </Select>
-          </Stack>
-        </FormControl>
+    <Dialog open onClose={close} maxWidth="xs" fullWidth
+      PaperProps={{ component: "form", noValidate: true, onSubmit: save }}>
+      <DialogTitle>{strings.website.dialogTitle(websiteFormMode)}</DialogTitle>
+      <DialogContent>
+        <Stack spacing={2}>
+          <TextField id="website-name" label={strings.website.name} autoFocus required
+            value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })}
+            autoComplete="off" error={submitted && !name}
+            helperText={submitted && !name ? strings.common.nameError : undefined} />
+          <TextField id="website-url" label={strings.website.url} required
+            placeholder="https://example.com" value={draft.url}
+            onChange={(event) => setDraft({ ...draft, url: event.target.value })}
+            slotProps={{ htmlInput: { inputMode: "url" } }}
+            error={submitted && !url} helperText={submitted && !url ? strings.website.urlError : undefined} />
+          <TextField select id="website-category" label={strings.category.name}
+            value={draft.categoryId} disabled={!selectable.length}
+            onChange={(event) => setDraft({ ...draft, categoryId: event.target.value })}>
+            <MenuItem value={ALL_CATEGORY_ID}>{strings.website.uncategorized}</MenuItem>
+            {selectable.map(({ id, name }) => <MenuItem key={id} value={id}>{name}</MenuItem>)}
+          </TextField>
+          {saveError && <Alert severity="error">{strings.common.storageError}</Alert>}
+        </Stack>
       </DialogContent>
-      <DialogActions sx={{ px: 3, pb: 2, pt: 1.5, gap: 1, flexWrap: "wrap" }}>
-        <Button color="secondary" onClick={() => setWebsiteFormOpen(false)}>
-          {UI_LITERALS.common.cancel}
-        </Button>
-        <Button
-          color="primary"
-          variant="contained"
-          onClick={handleSave}
-          disabled={isSaving}
-        >
-          {UI_LITERALS.common.save}
-        </Button>
+      <DialogActions>
+        <Button onClick={close}>{strings.common.cancel}</Button>
+        <Button type="submit" variant="contained">{strings.common.save}</Button>
       </DialogActions>
     </Dialog>
   );
-};
-
-export default WebsiteForm;
+}

@@ -1,28 +1,24 @@
 import { createContext } from "react";
-import { Category } from "../domain/interfaces/Category.interface";
-import { Website } from "../domain/interfaces/Website.interface";
+import type { Category } from "../domain/interfaces/Category.interface";
+import type { Website } from "../domain/interfaces/Website.interface";
+import type { BrowserData } from "./browserData";
 import {
   DEFAULT_CATEGORY_FORM_MODE,
   DEFAULT_WEBSITE_FORM_MODE,
 } from "./defaultValues";
-import { ALL_CATEGORY_ID, FormMode, NEW_WEBSITE_ID } from "../utils/constants";
+import { ALL_CATEGORY_ID, type FormMode, NEW_WEBSITE_ID } from "../utils/constants";
 
-export interface GlobalContextValue {
-  categories: Category[];
+export interface GlobalContextValue extends BrowserData {
   currentCategoryId: string;
   setCurrentCategoryId: (id: string) => void;
-  websites: Website[];
   currentWebsiteId: string;
   setCurrentWebsiteId: (id: string) => void;
   selectedCategory: string;
-  setCategories: (categories: Category[]) => void;
-  setWebsites: (websites: Website[]) => void;
+  replaceData: (data: BrowserData) => boolean;
   setSelectedCategory: (categoryId: string) => void;
   filteredWebsites: Website[];
   settingsOpen: boolean;
   setSettingsOpen: (status: boolean) => void;
-  firstTimeDialogOpen: boolean;
-  setFirstTimeDialogOpen: (status: boolean) => void;
   helpDialogOpen: boolean;
   setHelpDialogOpen: (status: boolean) => void;
   websiteFormOpen: boolean;
@@ -34,23 +30,22 @@ export interface GlobalContextValue {
   categoryFormMode: FormMode;
   setCategoryFormMode: (mode: FormMode) => void;
   findWebsite: (id: string) => Website | undefined;
-  createWebsite: (website: Website) => void;
-  updateWebsite: (id: string, updatedWebsite: Partial<Website>) => void;
-  deleteWebsite: (id: string) => void;
+  createWebsite: (website: Website) => boolean;
+  updateWebsite: (id: string, updatedWebsite: Partial<Website>) => boolean;
+  deleteWebsite: (id: string) => boolean;
   findCategory: (id: string) => Category | undefined;
-  createCategory: (category: Category) => void;
-  updateCategory: (id: string, updatedCategory: Partial<Category>) => void;
-  deleteCategory: (id: string) => void;
+  createCategory: (category: Category) => boolean;
+  updateCategory: (id: string, updatedCategory: Partial<Category>) => boolean;
+  deleteCategory: (id: string) => boolean;
 }
 
 export const GlobalContext = createContext<GlobalContextValue>({
   categories: [],
-  currentCategoryId: ALL_CATEGORY_ID,
+  currentCategoryId: "",
   setCurrentCategoryId: () => {},
   websites: [],
   selectedCategory: ALL_CATEGORY_ID,
-  setCategories: () => {},
-  setWebsites: () => {},
+  replaceData: () => false,
   currentWebsiteId: NEW_WEBSITE_ID,
   setCurrentWebsiteId: () => {},
   setSelectedCategory: () => {},
@@ -59,8 +54,6 @@ export const GlobalContext = createContext<GlobalContextValue>({
   setHelpDialogOpen: () => {},
   settingsOpen: false,
   setSettingsOpen: () => {},
-  firstTimeDialogOpen: false,
-  setFirstTimeDialogOpen: () => {},
   websiteFormOpen: false,
   setWebsiteFormOpen: () => {},
   websiteFormMode: DEFAULT_WEBSITE_FORM_MODE,
@@ -70,11 +63,11 @@ export const GlobalContext = createContext<GlobalContextValue>({
   categoryFormMode: DEFAULT_CATEGORY_FORM_MODE,
   setCategoryFormMode: () => {},
   findWebsite: () => undefined,
-  createWebsite: () => {},
-  updateWebsite: () => {},
-  deleteWebsite: () => {},
+  createWebsite: () => false,
+  updateWebsite: () => false,
+  deleteWebsite: () => false,
   findCategory: () => undefined,
-  createCategory: () => {},
-  updateCategory: () => {},
-  deleteCategory: () => {},
+  createCategory: () => false,
+  updateCategory: () => false,
+  deleteCategory: () => false,
 });

@@ -1,78 +1,45 @@
-import { useState, useEffect } from "react";
-import { CssBaseline, ThemeProvider as MuiThemeProvider } from "@mui/material";
-import { PaletteMode } from "@mui/material";
-import defaultTheme, { buildAppTheme } from "./theme/theme";
+import { lazy, Suspense, useState, useMemo } from "react";
+import { CssBaseline, ThemeProvider } from "@mui/material";
+import { buildAppTheme } from "./theme/theme";
 import SettingsDialog from "./components/SettingsDialog";
 import Layout from "./components/Layout";
-import { LOCAL_STORAGE_KEYS } from "./utils/constants";
 import { GlobalContextProvider } from "./context/GlobalContextProvider";
+import { useProfiles } from "./context/useProfiles";
 import FirstTimeDialog from "./components/FirstTimeDialog";
 import WebsiteForm from "./components/WebsiteForm";
 import CategoryForm from "./components/CategoryForm";
-import HelpDialog from "./components/HelpDialog";
+import LanguageProvider from "./i18n/LanguageProvider";
 
-function App() {
-  const [primaryColor, setPrimaryColor] = useState(
-    defaultTheme.palette.primary.main,
-  );
-  const [mode, setMode] = useState<PaletteMode>(defaultTheme.palette.mode);
+const ProfileDialog = lazy(() => import("./components/ProfileDialog"));
 
-  useEffect(() => {
-    const storedColor = localStorage.getItem(LOCAL_STORAGE_KEYS.THEME_COLOR);
-    if (storedColor) {
-      setPrimaryColor(storedColor);
-    } else {
-      setPrimaryColor(defaultTheme.palette.primary.main);
-      localStorage.setItem(
-        LOCAL_STORAGE_KEYS.THEME_COLOR,
-        defaultTheme.palette.primary.main,
-      );
-    }
-
-    const storedMode = localStorage.getItem(LOCAL_STORAGE_KEYS.THEME_MODE);
-    if (storedMode) {
-      setMode(storedMode as PaletteMode);
-    } else {
-      const defaultMode = "light";
-      setMode(defaultMode);
-      localStorage.setItem(LOCAL_STORAGE_KEYS.THEME_MODE, defaultMode);
-    }
-  }, []);
-
-  const handleChangePrimaryColor = (newColor: string) => {
-    setPrimaryColor(newColor);
-    localStorage.setItem(LOCAL_STORAGE_KEYS.THEME_COLOR, newColor);
-  };
-
-  const handleChangeThemeMode = () => {
-    const newMode = mode === "dark" ? "light" : "dark";
-    setMode(newMode);
-    localStorage.setItem(LOCAL_STORAGE_KEYS.THEME_MODE, newMode);
-  };
-
-  const currentTheme = buildAppTheme(mode, primaryColor);
+export default function App() {
+  const { active, profiles, invalidData, createProfile, selectProfile, renameProfile, deleteProfile, updatePreferences, saveLibrary } = useProfiles();
+  const [profilesOpen, setProfilesOpen] = useState(false);
+  const { language, mode, primaryColor } = active.preferences;
+  const theme = useMemo(() => buildAppTheme(mode, primaryColor), [mode, primaryColor]);
 
   return (
-    <GlobalContextProvider>
-      <MuiThemeProvider theme={currentTheme}>
-        <CssBaseline enableColorScheme />
-        <Layout />
-
-        {/* User Dialogs */}
-        <SettingsDialog
-          mode={mode}
-          onChangePrimaryColor={handleChangePrimaryColor}
-          onChangeThemeMode={handleChangeThemeMode}
-        />
-        <HelpDialog />
+    <ThemeProvider theme={theme}>
+      <CssBaseline enableColorScheme />
+      <LanguageProvider language={language} setLanguage={(next) => updatePreferences({ language: next })}>
+        <GlobalContextProvider key={active.id} data={active.library} saveData={saveLibrary}
+          initialInvalidData={invalidData && active.id === "0"}>
+          <Layout profileName={active.name} onOpenProfiles={() => setProfilesOpen(true)} />
+          <SettingsDialog mode={mode} primaryColor={primaryColor}
+            onChangePrimaryColor={(color) => updatePreferences({ primaryColor: color })}
+            onChangeThemeMode={() => updatePreferences({ mode: mode === "dark" ? "light" : "dark" })} />
+          <WebsiteForm />
+          <CategoryForm />
+        </GlobalContextProvider>
         <FirstTimeDialog />
-
-        {/* Form Dialogs */}
-        <WebsiteForm />
-        <CategoryForm />
-      </MuiThemeProvider>
-    </GlobalContextProvider>
+        {profilesOpen && (
+          <Suspense fallback={null}>
+            <ProfileDialog activeId={active.id} profiles={profiles}
+              onClose={() => setProfilesOpen(false)} onCreate={createProfile}
+              onSelect={selectProfile} onRename={renameProfile} onDelete={deleteProfile} />
+          </Suspense>
+        )}
+      </LanguageProvider>
+    </ThemeProvider>
   );
 }
-
-export default App;

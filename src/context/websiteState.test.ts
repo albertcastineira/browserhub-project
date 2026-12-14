@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Category } from "../domain/interfaces/Category.interface";
 import { Website } from "../domain/interfaces/Website.interface";
 import { ALL_CATEGORY_ID } from "../utils/constants";
-import { filterWebsitesByCategory, sanitizeWebsites } from "./websiteState";
+import { filterWebsitesByCategory, filterWebsitesByText, sanitizeWebsites } from "./websiteState";
 
 const categories: Category[] = [
   { id: ALL_CATEGORY_ID, name: "All websites" },
@@ -11,6 +11,20 @@ const categories: Category[] = [
 ];
 
 describe("websiteState", () => {
+  it("encuentra coincidencias por nombre y dirección, con o sin tildes", () => {
+    const websites: Website[] = [
+      { id: "1", name: "Guía visual", url: "https://example.com/introducci%C3%B3n", categoryId: "1" },
+      { id: "2", name: "Recetas", url: "https://food.example/100%casero", categoryId: "1" },
+    ];
+
+    expect(filterWebsitesByText(websites, "   GUIDA  ")).toEqual([]);
+    expect(filterWebsitesByText(websites, "GUIA")).toEqual([websites[0]]);
+    expect(filterWebsitesByText(websites, "example.com introduccion")).toEqual([websites[0]]);
+    expect(filterWebsitesByText(websites, "visual example.com")).toEqual([websites[0]]);
+    expect(filterWebsitesByText(websites, "100%casero")).toEqual([websites[1]]);
+    expect(filterWebsitesByText(websites, "  ")).toEqual(websites);
+  });
+
   it("filtra solo webs de la categoria seleccionada", () => {
     const websites: Website[] = [
       { id: "1", name: "A", url: "https://a.com", categoryId: "1" },

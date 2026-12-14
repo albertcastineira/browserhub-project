@@ -1,77 +1,71 @@
-import React, { useContext } from "react";
+import { useContext, type KeyboardEvent } from "react";
 import Category from "./Category";
-import { Box, Typography } from "@mui/material";
-import CategoryIcon from "@mui/icons-material/Category";
 import { GlobalContext } from "../context/GlobalContext";
 import { FORM_MODES } from "../utils/constants";
-import { UI_LITERALS } from "../i18n/literals";
 
-const CategoryList: React.FC = () => {
+interface CategoryListProps {
+  onSelect: () => void;
+  onManage: () => void;
+}
+
+export default function CategoryList({ onSelect, onManage }: CategoryListProps) {
   const {
-    categories,
-    setCategoryFormMode,
-    setCurrentCategoryId,
-    setCategoryFormOpen,
-    deleteCategory,
+    categories, selectedCategory, setSelectedCategory,
+    setCategoryFormMode, setCurrentCategoryId, setCategoryFormOpen, deleteCategory,
   } = useContext(GlobalContext);
 
-  const handleEditCategory = (categoryId: string) => {
-    setCategoryFormMode(FORM_MODES.EDIT);
-    setCurrentCategoryId(categoryId);
-    setCategoryFormOpen(true);
-  };
+  function navigateCategories(event: KeyboardEvent<HTMLUListElement>) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
+      || !(event.target instanceof HTMLButtonElement) || !event.target.matches(".category-select")) return;
 
-  const handleDeleteCategory = (categoryId: string) => {
-    deleteCategory(categoryId);
-  };
+    const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>(".category-select"));
+    const index = buttons.indexOf(event.target);
+    if (index < 0) return;
+
+    const last = buttons.length - 1;
+    let next: number;
+    switch (event.key) {
+      case "ArrowDown":
+      case "ArrowRight":
+        next = index === last ? 0 : index + 1;
+        break;
+      case "ArrowUp":
+      case "ArrowLeft":
+        next = index === 0 ? last : index - 1;
+        break;
+      case "Home":
+        next = 0;
+        break;
+      case "End":
+        next = last;
+        break;
+      default:
+        return;
+    }
+
+    event.preventDefault();
+    setSelectedCategory(categories[next].id);
+    buttons[next].focus();
+  }
 
   return (
-    <Box
-      sx={{
-        marginBottom: 3,
-        borderRadius: 1.25,
-        border: 1,
-        borderColor: "divider",
-        p: 0.875,
-        backgroundColor: (theme) =>
-          theme.palette.mode === "light" ? "#e8eef8" : "#172032",
-      }}
-    >
-      <Typography
-        variant="subtitle1"
-        sx={{
-          marginBottom: 1,
-          px: 0.5,
-          display: "flex",
-          alignItems: "center",
-          gap: 0.75,
-          fontWeight: 800,
-          color: "text.primary",
-        }}
-      >
-        <CategoryIcon fontSize="small" />
-        {UI_LITERALS.category.title}
-      </Typography>
-      <Box
-        sx={{
-          maxHeight: "44vh",
-          scrollBehavior: "auto",
-          overflow: "auto",
-          pr: 0.25,
-        }}
-      >
-        {categories.map((category) => (
-          <Category
-            key={category.id}
-            name={category.name}
-            id={category.id}
-            onEdit={() => handleEditCategory(category.id)}
-            onDelete={() => handleDeleteCategory(category.id)}
-          />
-        ))}
-      </Box>
-    </Box>
+    <ul className="category-list" onKeyDown={navigateCategories}>
+      {categories.map(({ id, name }) => (
+        <Category
+          key={id}
+          id={id}
+          name={name}
+          active={selectedCategory === id}
+          onSelect={() => { setSelectedCategory(id); onSelect(); }}
+          onEdit={() => {
+            setCategoryFormMode(FORM_MODES.EDIT);
+            setCurrentCategoryId(id);
+            setCategoryFormOpen(true);
+            onManage();
+          }}
+          onDelete={() => { if (deleteCategory(id)) onManage(); }}
+        />
+      ))}
+    </ul>
   );
-};
-
-export default CategoryList;
+}
